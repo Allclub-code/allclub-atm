@@ -1352,12 +1352,12 @@ header.app-header .logo::before{display:none;}
 </div>
 
 <!-- Barcode Scanner Overlay (iPad camera) -->
-<div id="scan-overlay" class="scan-overlay">
+<div id="scan-overlay" role="dialog" aria-modal="true" aria-label="Scan a barcode" class="scan-overlay">
   <div class="scan-frame">
     <video id="scan-video" playsinline muted autoplay></video>
   </div>
   <p class="hint">Point the camera at the member card barcode</p>
-  <p class="scan-status" id="scan-status">Starting camera…</p>
+  <p class="scan-status" id="scan-status" role="status">Starting camera…</p>
   <div class="actions">
     <button class="danger" onclick="closeBarcodeScanner()">Close</button>
   </div>
@@ -1664,137 +1664,6 @@ function scanMember(role, codeFromScanner) {
 
 function renderMemberBarcode(accountNumber) {
   const el=document.getElementById('card-barcode');if(el){try{el.innerHTML=allclubBarcode(displayAccount(accountNumber||'0000'));el.firstElementChild.style.cssText='display:block;width:100%;height:44px';}catch(e){el.textContent='Account lookup unavailable';}}
-}
-
-/* ---------- Camera barcode scanner (iPad) ---------- */
-let _scanStream = null;
-let _scanRAF = null;
-let _scanRole = null;
-let _scanDetector = null;
-let _scanLocked = false;
-
-let _scanZXing = null;
-let _scanZXingLoad = null;
-function loadScanZXing(){
- if(window.ZXing?.BrowserMultiFormatReader)return Promise.resolve(window.ZXing);
- if(_scanZXingLoad)return _scanZXingLoad;
- _scanZXingLoad=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');
-  script.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-  script.async=true;script.crossOrigin='anonymous';
-  script.onload=()=>window.ZXing?.BrowserMultiFormatReader?resolve(window.ZXing):reject(Error('Code 128 library not available'));
-  script.onerror=()=>reject(Error('Could not load camera barcode library'));
-  document.head.appendChild(script);
- }).catch(err=>{_scanZXingLoad=null;throw err});
- return _scanZXingLoad;
-}
-async function startScanZXing(video,status){
- const ZXing=await loadScanZXing();
- const hints=new Map();
- hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.CODE_128]);
- hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
- _scanZXing=new ZXing.BrowserMultiFormatReader(hints,350);
- status.textContent='Ready — hold the full barcode steady in good lighting.';
- _scanZXing.decodeFromVideoElementContinuously(video,async result=>{
-  if(!result||_scanLocked||!_scanZXing)return;
-  const raw=String(result.getText?.()||result.text||'').trim();
-  if(!/^(?:AC5-[0-9A-F]{24}|(?:ACC)?[0-9]{1,15})$/i.test(raw))return;
-  _scanLocked=true;status.textContent='Barcode detected; checking…';
-  try{const ok=await Promise.resolve(scanMember(_scanRole,raw));
-   if(ok){closeBarcodeScanner();return;}
-   status.textContent='Card not accepted. Try again.';
-  }catch(err){status.textContent='Could not verify card. Try again.';}
-  setTimeout(()=>{if(_scanZXing){_scanLocked=false;status.textContent='Aim at the entire barcode…';}},1400);
- });
-}
-
-
-async function openBarcodeScanner(role) {
-  _scanRole = role;
-  _scanLocked = false;
-  const overlay = document.getElementById('scan-overlay');
-  const video = document.getElementById('scan-video');
-  const status = document.getElementById('scan-status');
-  if (!overlay || !video) return;
-
-  overlay.classList.add('active');
-  status.textContent = 'Starting camera…';
-
-  try {
-    _scanStream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: { ideal: 'environment' },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
-      }
-    });
-    video.setAttribute('playsinline','');
-    video.setAttribute('webkit-playsinline','');
-    video.muted=true;video.autoplay=true;
-    video.srcObject = _scanStream;
-    await video.play();
-    status.textContent = 'Point at Code 128 barcode…';
-
-    let supportedNative=false;
-    try{
-      if(typeof window.BarcodeDetector==='function'){
-        const formats=typeof BarcodeDetector.getSupportedFormats==='function'?await BarcodeDetector.getSupportedFormats():[];
-        if(formats.includes('code_128')){_scanDetector=new BarcodeDetector({formats:['code_128']});supportedNative=true;}
-      }
-    }catch(err){console.warn('Native Code 128 unavailable; using fallback',err);}
-    if(supportedNative)scanLoop();
-    else await startScanZXing(video,status);
-  } catch (err) {
-    console.warn(err);
-    closeBarcodeScanner();toast('Camera barcode scanning unavailable. Use a USB/Bluetooth barcode scanner or type the code in the scan field.', true);
-  }
-}
-
-function scanLoop() {
-  const video = document.getElementById('scan-video');
-  const status = document.getElementById('scan-status');
-  if (!_scanDetector || !video || video.readyState < 2) {
-    _scanRAF = requestAnimationFrame(scanLoop);
-    return;
-  }
-  _scanDetector.detect(video).then(async codes => {
-    if (_scanLocked) return;
-    if (codes && codes.length) {
-      const raw = (codes[0].rawValue || '').trim();
-      if (raw) {
-        _scanLocked = true;
-        status.textContent = 'Barcode detected; checking…';
-        const ok = await Promise.resolve(scanMember(_scanRole, raw));
-        if (ok) {
-          closeBarcodeScanner();
-        } else {
-          status.textContent = 'Barcode was not accepted.';
-          setTimeout(() => { if(!_scanDetector)return;_scanLocked = false; status.textContent = 'Point at Code 128 barcode…';scanLoop(); }, 1500);
-        }
-      }
-    }
-    if (!_scanLocked) _scanRAF = requestAnimationFrame(scanLoop);
-  }).catch(() => {
-    if (!_scanLocked) _scanRAF = requestAnimationFrame(scanLoop);
-  });
-}
-
-function closeBarcodeScanner() {
-  _scanLocked = true;
-  if (_scanRAF) cancelAnimationFrame(_scanRAF);
-  _scanRAF = null;
-  _scanDetector = null;
-  try{_scanZXing?.reset?.()}catch(err){console.warn(err)}
-  _scanZXing=null;
-  if (_scanStream) {
-    _scanStream.getTracks().forEach(t => t.stop());
-    _scanStream = null;
-  }
-  const video = document.getElementById('scan-video');
-  if (video) video.srcObject = null;
-  const overlay = document.getElementById('scan-overlay');
-  if (overlay) overlay.classList.remove('active');
 }
 
 /* ---------- Auth ---------- */
@@ -2936,7 +2805,7 @@ function collectDaySlots() {
       const account = row.querySelector('.sched-member')?.value || '';
       const job = (row.querySelector('.sched-job')?.value || '').trim();
       const pay = parseFloat(row.querySelector('.sched-pay')?.value) || 0;
-      if (account || job || pay) people.push({ account, job, pay });
+      if (account || job) people.push({ account, job, pay });
     });
     if (people.length) slots[slot] = people;
   });
@@ -3058,7 +2927,7 @@ function renderScheduleHistory() {
     return;
   }
   el.innerHTML = days.map(d => {
-    const lines = (d.log || []).map(l => `<div style="padding:2px 0">${l}</div>`).join('');
+    const lines = (d.log || []).map(l => `<div style="padding:2px 0">${escapeHtml(l)}</div>`).join('');
     return `<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
       <strong>${d.date}</strong> · Total ${money(d.totalPaid || 0)}
       <span class="muted" style="font-size:0.8rem"> · paid ${d.paidAt ? new Date(d.paidAt).toLocaleString() : ''}</span>
@@ -3425,5 +3294,5 @@ if(typeof _bankerBulkDepositBeforeSafety==='function')window.bankerBulkDeposit=f
 async function startApp() { /* moved to secure server adapter */ }
 
 </script>
-<script src="./v5-campus.js"></script><script src="./secure-api.js"></script><script src="./secure-campus.js"></script></body>
+<script src="./v5-campus.js"></script><script src="./allclub-scanner.js?v=6.1"></script><script src="./secure-api.js?v=6.1"></script><script src="./secure-campus.js?v=6.1"></script></body>
 </html>
