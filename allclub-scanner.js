@@ -14,6 +14,7 @@
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
     script.async = true;
+    script.integrity = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';
     script.crossOrigin = 'anonymous';
     script.onload = () => {
      if (window.ZXing?.BrowserMultiFormatReader) resolve(window.ZXing);
