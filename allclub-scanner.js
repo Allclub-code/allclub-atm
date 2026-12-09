@@ -104,13 +104,16 @@
  }
 
  window.openBarcodeScanner = async role => {
-  closeScanner(false);
   const overlay = document.getElementById('scan-overlay');
   const video = document.getElementById('scan-video');
   const status = document.getElementById('scan-status');
   if (!overlay || !video || !status) return;
 
-  const scan = { role, overlay, video, status, trigger: document.activeElement, verifying: false };
+  const focused = document.activeElement;
+  // Keep the original trigger when a second open happens inside the dialog.
+  const trigger = active && overlay.contains(focused) ? active.trigger : focused;
+  closeScanner(false);
+  const scan = { role, overlay, video, status, trigger, verifying: false };
   active = scan;
   overlay.classList.add('active');
   overlay.querySelector('button')?.focus();
