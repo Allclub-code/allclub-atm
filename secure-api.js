@@ -1,7 +1,7 @@
 /* All Club V6: public key identifies the project, not the user. Session stays in memory. */
 (() => {
- const endpoint='https://yshkhkcplivhgxmedsfe.supabase.co/functions/v1/allclub-secure';
- const publicKey='sb_publishable_zzE1deqJoEQ6nz_KgirUgA_Kr8O1lTG';
+ const endpoint='https://rirmnmcsdwtbtjpaopnb.supabase.co/functions/v1/allclub-secure';
+ const publicKey='sb_publishable_b6jW-diuUtfYd_waKpO7OQ_Z39bfdPi';
  let session='';
  window.allclubAPI={
   async call(op,data={}){let r;try{r=await fetch(endpoint,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:publicKey,...(session?{'x-allclub-session':session}:{})},body:JSON.stringify({op,...data})});}catch(e){throw new Error('Secure bank unavailable. Check connection and Supabase setup.');}
