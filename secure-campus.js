@@ -48,5 +48,22 @@ window.changeStaffPin=()=>toast('Shared teller and merchant PINs are now managed
 // Privacy: other members' balances are not supplied. Preserve savings challenges using a server aggregate.
 const secMemberUI=window.refreshMemberUI;
 window.refreshMemberUI=function(){secMemberUI();const mini=secEl('m-mini-board'),board=secEl('leaderboard');if(currentUser?.role==='member'){const m=db.members[currentUser.account];if(mini)mini.innerHTML='<div class="muted">Your savings: <strong>'+money(m?.savings)+'</strong> · Individual peer balances are private.</div>';if(board)board.innerHTML='<div class="muted">Campus savings total: '+money(db.campusSavings||0)+' · Your rank: '+Number(db.savingsRank||1)+' of '+Number(db.campusMemberCount||1)+' savers. Peer balances stay private.</div>';}};
-async function secureCampusBoot(){secClear();showScreen('screen-role');try{const p=await secAPI.call('public');db.devControls={bank:{locked:p.bankLocked},campuses:{main:{locked:p.campuses.main},west:{locked:p.campuses.west}}};updateSafetyBanner();}catch(e){updateSyncStatus('Secure server setup required',false);toast(e.message,true);}setInterval(()=>secRefresh(),15000);}
+async function refreshPublicStatus(initial=false){
+  try{
+    const p=await window.allclubStatus.check();
+    if(!secAPI.active()){
+      db.devControls={bank:{locked:p.bankLocked},campuses:{main:{locked:p.campuses.main},west:{locked:p.campuses.west}}};
+      updateSafetyBanner();
+    }
+  }catch(e){if(initial){updateSyncStatus('Secure server unavailable',false);toast(e.message,true);}}
+}
+async function secureCampusBoot(){
+  secClear();showScreen('screen-role');
+  await refreshPublicStatus(true);
+  setInterval(()=>secRefresh(),15000);
+  const refresh=()=>{if(!document.hidden&&!secAPI.active())refreshPublicStatus();};
+  setInterval(refresh,60000);
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('online',refresh);
+}
 secureCampusBoot();
