@@ -1,11 +1,124 @@
-/* All Club visual identity: supplied wordmark, ink, mint and campus accents. */
-:root{--club-ink:#101815;--club-green:#168052;--club-bright:#53d296;--club-paper:#f2f6f3;--club-light:#e4f3ea;--club-logo:url('allclub-logo-green.png');--club-accent:#16784c;--club-soft:#e6f4eb;--club-header:#14251c;--club-deep:#0e2118}
-body.club-west{--club-logo:url('allclub-logo-lime.png');--club-accent:#6725a8;--club-soft:#f0e7fb;--club-header:#33144e;--club-deep:#32144b;--club-bright:#bef546;--club-paper:#f7f4fb}
-body{background:var(--club-paper)!important}
-.club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{background:var(--club-logo) center/85% auto no-repeat,var(--club-header)!important;color:transparent!important;box-shadow:none!important;width:112px!important;height:46px!important;border-radius:8px!important;flex:none;display:inline-block!important}
-.brand-emblem svg{display:none}.brand-lockup,.header-brand,.brand{gap:12px}.brand-name,.app-header .logo,.brand strong{color:var(--club-ink)!important}.brand-name span,.app-header .logo span{color:var(--club-accent)!important}.campus-banner,.public-topbar,.sidebar,.selector-header{background:repeating-linear-gradient(155deg,#ffffff05 0 1px,transparent 1px 11px),var(--club-header)!important;color:#fff!important;border-color:var(--club-bright)!important}.campus-banner span{color:var(--club-bright)!important}.public-topbar-note{color:#d4e6dc!important}.marketing-hero h1{color:var(--club-ink)!important}.marketing-hero h1 span,.marketing-hero .eyebrow,.access-kicker,.eyebrow{color:var(--club-accent)!important}.mini-rail{background:var(--club-accent)!important}.marketing-chips span,.portal-ico,.preview-button{background:var(--club-soft)!important;color:var(--club-accent)!important;border-color:var(--club-soft)!important}.hero-account,.visual-window{background:repeating-linear-gradient(145deg,#ffffff06 0 1px,transparent 1px 12px),linear-gradient(130deg,var(--club-deep),var(--club-accent))!important;color:white!important}.visual-top{background:var(--club-deep)!important}.access-card{border-top:5px solid var(--club-bright)!important}.access-card h2{color:var(--club-ink)!important}.tab.active{background:var(--club-bright)!important;color:#17230c!important;border-color:var(--club-bright)!important}.btn.primary{background:var(--club-accent)!important;border-color:var(--club-accent)!important;color:white!important}.topline{background:linear-gradient(90deg,#53d296 0 50%,#bef546 50% 75%,#6725a8 75%)!important}.club-support{margin:18px auto;padding:12px 16px;text-align:center;font-size:12px;color:#52645b;line-height:1.6}.club-support a{color:var(--club-accent);font-weight:700}.club-support a:focus-visible{outline:2px solid var(--club-accent)}
-body.club-main{--accent:#168052;--accent2:#147049;--blue:#168052;--teal:#0b7957;--bg:#f2f6f3}body.club-dev{--navy:#14251c;--deep:#0e2118;--blue:#16784c;--green:#168052;--ink:#17271e;--bg:#f2f6f3}
-body.club-main button:not(.danger):not(.warn):not(.secondary):not(.role-btn):not(.action-tile):not(.preview-button):not(.nav-btn){background-color:#16784c}body.club-main .tab.active{background:#53d296!important;color:#112a1b!important}
-@media(max-width:530px){.club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{width:78px!important;height:36px!important}.brand-lockup,.header-brand,.brand{gap:8px}.public-header .brand-name{font-size:.95rem}.brandbar{flex-wrap:wrap}}
+/* ACCU Digital Banking — institutional visual refresh, 2026-12-17.
+   Shared presentation only. Existing screen hooks, functions and printed card
+   layouts remain intact. Main = evergreen, West = plum. */
+:root{
+  --club-ink:#142c40;--club-green:#126849;--club-bright:#82e2b2;
+  --club-paper:#f5f5f2;--club-light:#e9f4ed;--club-logo:url('allclub-logo-green.png');
+  --club-accent:#126849;--club-soft:#e9f4ed;--club-header:#172f43;--club-deep:#102638;
+  --bank-navy:#172f43;--bank-blue:#235a7d;--bank-line:#d5dce0;--bank-muted:#526675;
+  --bank-paper:#fff;--bank-radius:5px;--bank-red:#a33146;
+}
+body.club-west{--club-logo:url('allclub-logo-lime.png');--club-accent:#643b83;--club-soft:#f1ebf7;--club-bright:#c7ef78;--club-paper:#f6f5f7}
+body.club-main,body.club-west{--bg:var(--club-paper);--panel:#fff;--panel2:#f4f6f7;--border:var(--bank-line);--text:var(--club-ink);--muted:var(--bank-muted);--accent:var(--club-accent);--accent2:var(--club-accent);--blue:var(--bank-blue);--teal:#13746f;--purple:#643b83;--danger:#b92b42}
+body.club-dev{--navy:var(--bank-navy);--deep:var(--club-deep);--blue:var(--bank-blue);--green:#126849;--ink:var(--club-ink);--bg:var(--club-paper);--muted:var(--bank-muted);--line:var(--bank-line)}
+body{background:var(--club-paper)!important;color:var(--club-ink);font-family:"Segoe UI",Arial,sans-serif!important}
+.club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{background:var(--club-logo) center/83% auto no-repeat,var(--club-deep)!important;color:transparent!important;box-shadow:none!important;width:110px!important;height:48px!important;border-radius:3px!important;flex:none;display:inline-block!important}
+.brand-emblem svg{display:none}.brand-lockup,.header-brand,.brand{gap:13px}
+.brand-name,.app-header .logo,.brand strong{color:var(--club-ink)!important}.brand-name span,.app-header .logo span{color:var(--club-accent)!important}
+.campus-banner,.public-topbar,.selector-header{background:var(--bank-navy)!important;color:white!important;border-color:var(--club-bright)!important}
+.campus-banner{border-bottom:3px solid var(--club-accent);padding-block:10px}.campus-banner strong{color:#fff}.campus-banner span{color:var(--club-bright)!important}.public-topbar-note{color:#e2e9ee!important}
+.public-topbar{background:#e8eeef!important;color:#304a5d!important}.public-topbar-note{color:#304a5d!important}
+.public-header{width:100%;padding:15px max(24px,calc((100vw - 1210px)/2));min-height:86px;background:#fff;border-bottom:1px solid var(--bank-line)}
+.public-header .brand-name{font-size:1.3rem;font-weight:700;letter-spacing:-.3px}.brand-subline,.header-sub{color:var(--bank-muted)!important;letter-spacing:1px}
+.public-nav{font-size:.82rem;color:#38556a;gap:20px}.public-nav span:first-child{color:var(--club-accent);font-weight:800}
+.public-main{width:min(1210px,calc(100% - 48px));margin:34px auto 40px;grid-template-columns:minmax(0,1fr) minmax(330px,.78fr);gap:clamp(26px,5vw,70px)}
+.marketing-hero{padding:18px 0 16px}.marketing-hero h1{font-size:clamp(2.4rem,4.3vw,4rem);font-weight:600;letter-spacing:-1.7px;line-height:1.12;color:var(--club-ink)!important}
+.marketing-hero h1 span,.marketing-hero .eyebrow,.access-kicker,.eyebrow{color:var(--club-accent)!important}
+.mini-rail{background:var(--club-accent)!important}.hero-description{color:var(--bank-muted);font-size:1rem;line-height:1.65}
+.marketing-chips{gap:14px;margin:20px 0 24px}.marketing-chips span{padding:0;border:0;background:transparent!important;color:var(--club-accent)!important;font-weight:650;font-size:.78rem}
+.bank-visual{margin-top:22px}.visual-window{transform:none;border:1px solid #344b5c!important;border-radius:var(--bank-radius)!important;box-shadow:0 7px 20px #182c4018!important;background:var(--bank-navy)!important;color:white!important}
+.visual-top{background:var(--club-deep)!important;border-bottom:1px solid #486072}.visual-account-card{border-radius:3px}.visual-float{transform:none!important;border-radius:3px;bottom:-17px;right:12px;box-shadow:0 4px 14px #172f431a}
+.visual-float>span{background:var(--club-soft);color:var(--club-accent);border-radius:3px}
+.access-column{padding-top:0}.access-card{border:1px solid var(--bank-line);border-top:4px solid var(--club-accent)!important;border-radius:var(--bank-radius);box-shadow:0 4px 20px #172f430c;padding:clamp(20px,3vw,32px)}
+.access-card h2{color:var(--club-ink)!important;font-size:1.85rem;font-weight:600;letter-spacing:-.6px}.access-subtitle,.role-btn .txt small,.access-foot,.dev-access-link small{color:var(--bank-muted)!important}
+.portal-options{gap:0;border:1px solid var(--bank-line);border-radius:4px;overflow:hidden}
+.portal-options .role-btn{border:0;border-bottom:1px solid var(--bank-line);border-radius:0;min-height:74px;padding:12px 14px;color:var(--club-ink)!important;background:#fff!important;transform:none!important}
+.portal-options .role-btn:last-child{border-bottom:0}.portal-options .role-btn:hover{background:var(--club-soft)!important}
+.portal-options .role-btn:first-child .txt strong{color:var(--club-accent);font-size:.97rem}.portal-ico,.preview-button{background:var(--club-soft)!important;color:var(--club-accent)!important;border-color:var(--club-soft)!important;border-radius:4px}
+.role-chevron{color:var(--club-accent)}.access-foot{font-size:.72rem}.dev-access-link,.account-help{border-radius:4px!important}
+.public-footer{color:var(--bank-muted);font-size:.72rem}.campus-ready{margin-top:44px}
+#screen-member-login,#screen-banker-login,#screen-store-login,#screen-admin-login{background:transparent;border-radius:0;min-height:auto}
+.login-wrap{border:1px solid var(--bank-line)!important;border-top:4px solid var(--club-accent)!important;border-radius:var(--bank-radius);box-shadow:0 4px 22px #172f4310!important;margin:42px auto;padding:32px;max-width:455px}
+.login-wrap::before{color:var(--club-accent);font-size:.72rem}.login-wrap h1{color:var(--club-ink);font-weight:600}
+.v5-login-scan{border-radius:4px;background:#f6f8f8}
+body.club-main button:not(.role-btn):not(.secondary):not(.action-tile):not(.preview-button):not(.danger):not(.warn):not(.blue):not(.purple):not(.teal),body.club-west button:not(.role-btn):not(.secondary):not(.action-tile):not(.preview-button):not(.danger):not(.warn):not(.blue):not(.purple):not(.teal){background:var(--club-accent)!important;color:#fff!important}
+body.club-main button.blue,body.club-west button.blue{background:var(--bank-blue)!important;color:white!important}
+body.club-main button.teal,body.club-west button.teal{background:#13746f!important;color:#fff!important}
+body.club-main button.purple,body.club-west button.purple{background:#643b83!important;color:#fff!important}
+body.club-main button.secondary,body.club-west button.secondary{background:#fff!important;border:1px solid #a8b9c5!important;color:var(--bank-blue)!important}
+body button:not(.role-btn):not(.action-tile),body .btn{border-radius:4px;box-shadow:none}
+body button:focus-visible,body a:focus-visible,body .tab:focus-visible,body input:focus-visible,body select:focus-visible,body textarea:focus-visible{outline:3px solid #2479ad!important;outline-offset:2px}
+body input:not([type=checkbox]):not([type=radio]),body select,body textarea{border-radius:4px;background:#fff;border-color:#aabac5;color:var(--club-ink)}
+body input::placeholder,body textarea::placeholder{color:#6d7d88}
+#app{max-width:1400px}
+header.app-header .logo{color:var(--club-ink)!important}header.app-header .logo span{color:var(--club-accent)!important}
+header.app-header,.brandbar{background:#fff!important;border:1px solid var(--bank-line)!important;border-radius:4px;box-shadow:none!important}
+.tabs,.sidebar{background:#fff!important;border:1px solid var(--bank-line)!important;border-radius:4px!important;box-shadow:none!important}
+.tabs .sidebar-heading,.sidebar .side-caption{color:var(--bank-muted)!important}
+.tabs .tab,.sidebar .nav-btn{color:var(--club-ink)!important;background:transparent!important;border-radius:3px!important;border:1px solid transparent}
+.tabs .tab:hover,.sidebar .nav-btn:hover{background:#f0f4f5!important;color:var(--club-accent)!important}
+.tabs .tab.active,.sidebar .nav-btn.active{background:var(--club-soft)!important;color:var(--club-accent)!important;border-color:transparent!important;box-shadow:inset 3px 0 0 var(--club-accent)!important}
+.tabs .sidebar-bottom,.sidebar .sidebar-bottom{color:var(--club-ink);border-color:var(--bank-line)}.sidebar-bottom strong,.sidebar-bottom small,.sidebar-bottom span{color:var(--bank-muted)!important}.sidebar-help-icon{background:var(--club-soft);color:var(--club-accent)}
+/* Member navigation is a single account-services bar, with scroll on narrow screens. */
+#screen-member.active{display:flex;flex-direction:column;gap:16px}
+#screen-member>.app-header,#screen-member>.tabs,#screen-member>.tab-panel{width:100%;min-width:0}
+#screen-member>.tabs{flex-direction:row;flex-wrap:nowrap;gap:3px;min-height:0;padding:0 8px;overflow-x:auto;scrollbar-width:thin;position:sticky;top:0;z-index:80;white-space:nowrap}
+#screen-member>.tabs .sidebar-heading,#screen-member>.tabs .sidebar-bottom{display:none}
+#screen-member>.tabs .tab{flex:none;min-width:max-content;min-height:52px;padding:12px 12px;border-radius:0!important}
+#screen-member>.tabs .tab.active{box-shadow:inset 0 -3px 0 var(--club-accent)!important}
+#screen-member>.tab-panel{max-width:1150px;margin-inline:auto}
+.page-heading h1,.page-head h1{color:var(--club-ink)!important;font-weight:600;letter-spacing:-.5px}
+.page-heading p,.page-head p,.section-eyebrow{color:var(--bank-muted)}
+.bank-notice{background:#eef4f6;color:#38556a;border-color:#cddce3;border-radius:4px}
+.hero-account{min-height:0;background:var(--bank-navy)!important;color:white!important;border:1px solid var(--bank-navy)!important;border-left:5px solid var(--club-accent)!important;border-radius:4px;padding:22px 26px;box-shadow:none!important}
+.hero-account::before,.hero-account::after{display:none}.hero-account .hero-foot{margin-top:16px}.hero-account .hero-amount{font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-1px}
+.card,.greet-card,.balance-box,.metric,.action-tile,.chart-card,.mini-board,.report-item{border-radius:4px!important;box-shadow:none!important}
+.balance-box{border:1px solid var(--bank-line)!important;min-height:155px;padding:18px 20px}
+.balance-box .label,.balance-box .label[style]{color:var(--bank-muted)!important}.balance-box .amount,.balance-box .amount[style]{color:var(--club-ink)!important;font-weight:650;font-variant-numeric:tabular-nums}
+.account-product-icon,.account-product-icon.savings-symbol,.action-symbol{color:var(--club-accent);background:var(--club-soft);border-radius:4px}
+.action-tile{min-height:112px;border-color:var(--bank-line);transform:none!important}.action-tile:hover{border-color:var(--club-accent)!important;background:var(--club-soft)!important}
+.action-tile small,.account-card-foot,.tx-copy span,.tx-right small,.history-results{color:var(--bank-muted)!important}
+.tablewrap{border-radius:4px}th{background:#eef2f4;color:#38556a!important}td{border-color:#e0e6e9!important}
+.member-card{background:linear-gradient(120deg,var(--club-deep),var(--club-accent))!important;border:1px solid var(--club-bright)!important}
+.member-card .muted,.member-card #card-name,.member-card #card-acc{color:white!important}
+.barcode-wrap svg{padding:0!important;border-radius:0!important}.barcode-wrap #card-barcode{background:#fff;padding:4px;height:52px!important;border-radius:4px}
+.v5-panel-hero,.campus-challenge-card{background:var(--bank-navy)!important;border-radius:4px;box-shadow:none}
+.v5-panel-hero.west,.campus-challenge-card.west{background:#493063!important}.modal-panel,.modal-dialog{border-radius:5px}
+.topline{background:linear-gradient(90deg,#126849 0 50%,#643b83 50% 100%)!important}
+.btn.primary{background:var(--club-accent)!important;border-color:var(--club-accent)!important;color:white!important}
+.auth-card{border-radius:4px;border-top:4px solid var(--club-accent);box-shadow:0 4px 20px #172f4310}.auth-card h1{font-weight:600;letter-spacing:-.5px}
+.club-support{margin:18px auto;padding:12px 16px;text-align:center;font-size:12px;color:var(--bank-muted);line-height:1.6}.club-support a{color:var(--club-accent);font-weight:700}
+/* Campus selector: a branded service gateway, not a consumer-bank replica. */
+body[data-status-autostart] .selector-header{padding-block:17px;border-bottom:4px solid #126849}
+body[data-status-autostart] .selector-title{font-size:1.2rem;color:white}
+body[data-status-autostart] .selector-title span{color:#a0eabf}
+body[data-status-autostart] main{padding-top:52px;padding-bottom:40px}
+body[data-status-autostart] h1{font-size:clamp(2.5rem,5.2vw,4.1rem);font-weight:600;letter-spacing:-1.7px;color:var(--club-ink)}
+body[data-status-autostart] h1 span{color:var(--club-accent)}
+body[data-status-autostart] main>p{color:var(--bank-muted);font-size:1rem}
+body[data-status-autostart] section{gap:18px;margin-top:28px}
+body[data-status-autostart] a.card{border:1px solid var(--bank-line)!important;border-top:4px solid #126849!important;border-radius:4px;box-shadow:none!important;background:#fff!important;padding:28px;min-height:0;transform:none!important}
+body[data-status-autostart] a.card.west{border-top-color:#643b83!important}
+body[data-status-autostart] a.card:hover{background:#f9fbfa!important;border-color:var(--club-accent)!important}
+body[data-status-autostart] .icon{border-radius:4px;width:49px;height:49px}
+body[data-status-autostart] .card h2{font-size:1.65rem;font-weight:650;letter-spacing:-.3px}
+body[data-status-autostart] .card p{font-size:.9rem;color:var(--bank-muted);min-height:52px;margin-bottom:20px}
+body[data-status-autostart] .link{font-size:.9rem;border-top-color:var(--bank-line)}
+body[data-status-autostart] .developer-entry{border-radius:4px;box-shadow:none}
+@media(max-width:940px){
+ .public-main{grid-template-columns:1fr;gap:22px;width:min(100% - 36px,680px);margin-top:20px}
+ .public-header{padding:12px 18px}.access-column{order:-1;max-width:none}.marketing-hero{padding-top:0}
+ #screen-member>.tabs .tab{min-height:46px;padding:10px}
+ .campus-ready{margin-top:36px}
+}
+@media(max-width:680px){
+ .club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{width:77px!important;height:36px!important}
+ .brand-lockup,.header-brand,.brand{gap:9px}.public-header .brand-name{font-size:1rem}.selector-header small{font-size:8px}
+ .public-main{width:calc(100% - 28px)}.public-header{min-height:70px}.access-card{padding:20px 15px}
+ .login-wrap{margin:22px auto;padding:22px 18px}.hero-account{padding:18px 16px}
+ .marketing-hero h1{font-size:2.3rem}.visual-float{position:relative;bottom:auto;right:auto;margin-top:8px;display:inline-flex}
+ .campus-ready{margin-top:16px}.balance-box{min-height:132px}.action-tile{min-height:102px}
+ body[data-status-autostart] main{padding-top:30px}body[data-status-autostart] a.card{padding:22px}body[data-status-autostart] .card p{min-height:0}
+}
 @media print{.club-support{display:none}}
-.member-card{background:linear-gradient(135deg,var(--club-deep),var(--club-accent))!important;border:1px solid var(--club-bright)!important}.member-card .muted,.member-card #card-name,.member-card #card-acc{color:white!important}body.club-main .portal-options .role-btn{color:#182e23!important}body.club-west .portal-options .role-btn{color:#39204e!important}.barcode-wrap svg{padding:0!important;border-radius:0!important}.barcode-wrap #card-barcode{background:#fff;padding:4px;height:52px!important;border-radius:4px}body.club-dev .nav-btn.active{border-left-color:#53d296!important}.brandbar .logo,.auth-symbol{background-color:#14251c!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
