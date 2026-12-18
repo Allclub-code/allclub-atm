@@ -10,14 +10,14 @@
 - [x] Verify additive ledger and isolated migration.
 - [x] Build and exercise the new server and portals in Cloud staging.
 - [x] Sweep desktop and phone layouts, run automated accessibility checks, verify offline navigation, create protected recovery snapshots and test one-time activation.
-- [ ] Rehearse with approved staging infrastructure and review production authorization.
+- [x] Add and test server history pages, owner-only organization search and individual card locks.
 
 ## Open release work
 
 - [ ] Rehearse migration and recovery against an approved isolated Supabase clone. Compare each source account and history with an independently trusted backup. Validate real RPC grants, Edge routing, advisers, hosted scheduling and the full rollback procedure.
 - [ ] Finish classic parity and gateway policy alignment. Card camera sign-in, existing payroll, loans, lottery, rewards, interest, missions, point marketplace and several developer tools remain available through the classic entry points. V6 has its own permission system, bounded histories and retry behavior.
 - [ ] Validate a supported integration contract with The Pack. The official site can be requested in a sandboxed frame. Authenticated account linking, targeted chat routing and provider delivery remain unverified. Local support tickets are independent.
-- [ ] Validate production performance, server-side history pagination and protected Realtime updates. The current build uses mutation responses, explicit refresh and refresh on return to the foreground. No private state is published to a public channel. Browser alerts require a live session.
-- [ ] Expand cross-portal search, per-card controls for multiple simultaneous active cards, individual report templates and full deployment/version automation. The current dashboard includes organization totals, service switches, activity search, member lookup and sales and reconciliation exports.
+- [ ] Validate production performance at higher loads and implement protected Realtime updates. The current build uses mutation responses, explicit refresh and refresh on return to the foreground. No private state is published to a public channel. Browser alerts require a live session.
+- [ ] Expand individual report templates and deployment/version automation. The current dashboard includes organization totals, service switches, activity search, member lookup and sales and reconciliation exports.
 - [ ] Complete manual WCAG 2.2 AA checks, browser install and update testing, physical scanning and Letter printer tests on school hardware. Verify clock, time-zone and schedule expectations with the school.
 - [ ] Review the exact deployment diff, backup retention and production release with the owner. Get approval before production changes.

@@ -24,4 +24,4 @@ Legacy writes after activation have a generated journal ID and legacy actor. The
 
 ## Limits
 
-State updates serialize at the school row. Campus data is partitioned by application keys. The current design preserves compatibility for a small school but needs load tests before expansion. Browser activity pagination currently operates on the authorized history returned to the client. The V6 gateway can truncate its historical lists. Keep independent backups and reconcile before relying on legacy statements.
+State updates serialize at the school row. Campus data is partitioned by application keys. The current design preserves compatibility for a small school but needs load tests before expansion. Profiles include 24 recent transactions and server spending totals. History views request additional revision-bound batches of up to 96 entries and display 12 at a time. The V6 gateway can truncate its historical lists. Keep independent backups and reconcile before relying on legacy statements.

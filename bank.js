@@ -342,19 +342,7 @@ function transactions(arr) {
 }
 const hues = ['#173d72', '#a32e52', '#5c96cc', '#67b6ae', '#ad8838', '#8567c5']
 function expenses() {
-  const cats = {}
-  for (const t of txs())
-    if (
-      new Date(t.date) > Date.now() - 86400000 * period &&
-      t.amount < 0 &&
-      !['Transfer', 'Goal'].includes(t.type)
-    ) {
-      const cat = ['Food & drink', 'Shopping', 'Activities', 'Bills', 'Payments'].includes(t.category)
-        ? t.category
-        : 'Other'
-      cats[cat] = (cats[cat] || 0) + asCents(-t.amount)
-    }
-  return Object.entries(cats).sort((a, b) => b[1] - a[1])
+  return Object.entries(m.spend?.[period] || {}).sort((a, b) => b[1] - a[1])
 }
 function spending() {
   const data = expenses(),
@@ -397,6 +385,15 @@ const scheduled = (all = false) =>
         'item',
       ),
   )
+async function readHistory(limit = Infinity) {
+  const member = m,
+    rev = s.revision
+  while (member.transactions?.length < Math.min(member.historyCount, limit)) {
+    const { rows } = await call({ op: 'history', start: member.transactions.length, revision: rev })
+    if (member !== m || !rows.length) throw Error('Account changed. Refresh and try again.')
+    member.transactions.push(...rows)
+  }
+}
 function filtered() {
   return txs().filter(
     (t) =>
@@ -409,7 +406,10 @@ function records() {
   const list = filtered()
   return (
     transactions(list.slice(offset, offset + 12)) +
-    row(offset ? btn('prev', 'Previous') : '', offset + 12 < list.length ? btn('next', 'Next') : '')
+    row(
+      offset ? btn('prev', 'Previous') : '',
+      offset + 12 < list.length || txs().length < m.historyCount ? btn('next', 'Next') : '',
+    )
   )
 }
 const printTools = () =>
@@ -634,14 +634,7 @@ const views = {
     ),
 }
 function budget() {
-  const spent = txs()
-    .filter(
-      (t) =>
-        t.date.slice(0, 7) === today().slice(0, 7) &&
-        t.amount < 0 &&
-        !['Transfer', 'Goal'].includes(t.type),
-    )
-    .reduce((n, t) => n + asCents(-t.amount), 0)
+  const spent = m.monthCents || 0
   return m.budget
     ? `<p>${cash(spent)} of ${cash(m.budget)} spent this month</p><progress aria-label="Budget used" value="${spent}" max="${m.budget}"></progress><h2>${cash(m.budget - spent)} remaining</h2>`
     : empty('Set a monthly spending target to track how much you have left.')
@@ -1081,6 +1074,26 @@ async function run(data, form) {
         ? '<p>Correct. Five weeks at $12 gives you $60.</p>'
         : '<p>Divide the goal by the weekly savings. $60 ÷ $12 = 5 weeks.</p>',
     )
+  if (data.op === 'search') {
+    const current = epoch
+    try {
+      const result = await call(data)
+      if (current === epoch)
+        dialog(
+          'Organization search',
+          available(result.matches, (x) =>
+            row(
+              '<div><b>' + esc(x.title) + '</b><small>' + esc(x.reference) + '</small></div>',
+              esc(x.kind) + ' · ' + esc(campuses[x.scope] || x.scope),
+              'item',
+            ),
+          ),
+        )
+    } catch (e) {
+      reportError(e, form)
+    }
+    return
+  }
   if (data.op === 'statement') {
     const entries = txs().filter((t) => t.date?.slice(0, 7) === data.month)
     const credits = entries.filter((t) => t.amount > 0).reduce((n, t) => n + asCents(t.amount), 0)
@@ -1123,6 +1136,8 @@ async function run(data, form) {
     if (result.role !== 'member') staffModule ??= await import('./workstation.js')
     if (current !== epoch) return
     adopt(result)
+    if (!auth && s.member && ['cards', 'activity', 'payments'].includes(page)) await readHistory()
+    if (current !== epoch) return
     if (auth) page = s.role === 'member' ? 'overview' : 'desk'
     if (data.op === 'order') {
       cart = {}
@@ -1189,6 +1204,21 @@ document.addEventListener('click', async (e) => {
   if (!b || busy) return
   try {
     const { do: a, id } = b.dataset
+    if (
+      s.member &&
+      ((a === 'go' && ['activity', 'cards', 'payments'].includes(id)) ||
+        ['statement', 'category', 'account'].includes(a)) &&
+      txs().length < m.historyCount
+    ) {
+      busy = true
+      document.body.setAttribute('aria-busy', 'true')
+      try {
+        await readHistory()
+      } finally {
+        busy = false
+        document.body.removeAttribute('aria-busy')
+      }
+    }
     if (a === 'go' && ['admin', 'logs'].includes(id)) {
       const pending = epoch
       const report = await call({ op: 'health' })

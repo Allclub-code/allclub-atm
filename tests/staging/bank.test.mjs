@@ -191,3 +191,28 @@ test('named desk, role revocation and scanned card verification', async () => {
   await invoke(owner, 'staffAccess', { user: 'localdesk', role: 'banker' })
   await assert.rejects(state(desk), /Session/)
 })
+test('owner search, individual card state and revision-bound history pages', async () => {
+  const owner = await login('dev')
+  const member = await login('member', 'main', '1044')
+  const card = member.cards[0].id
+  await assert.rejects(invoke(member, 'search', { term: 'Jules' }), /Access/)
+  const found = await invoke(owner, 'search', { term: 'Jules' })
+  assert.equal(found.matches[0].scope, 'west')
+  await invoke(owner, 'cardStatus', { member: '1044', card })
+  assert.equal((await state(member)).cards[0].status, 'paused')
+  await invoke(owner, 'cardStatus', { member: '1044', card })
+  assert.equal((await state(member)).cards[0].status, 'active')
+  await f.query(
+    `update club_state set version=version+1,data=jsonb_set(data,'{members,ACC1044,transactions}',(select jsonb_agg(jsonb_build_object('id',n,'date',now(),'type','Deposit','amount',1)) from generate_series(1,123)n))`,
+  )
+  const updated = await state(member)
+  assert.equal(updated.member.historyCount, 123)
+  assert.equal(updated.member.transactions.length, 24)
+  const extra = await invoke(member, 'history', { revision: updated.revision, start: 24 })
+  assert.equal(extra.rows.length, 96)
+  assert.equal(extra.rows[0].id, 25)
+  await assert.rejects(
+    invoke(member, 'history', { revision: member.revision, start: 0 }),
+    /Records changed/,
+  )
+})

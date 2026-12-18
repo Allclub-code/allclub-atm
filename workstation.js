@@ -285,6 +285,7 @@ export function view(ctx) {
         card(
           'Administration',
           group(
+            btn('search', 'Global search', 'search'),
             btn('staff', 'New staff', 'users'),
             btn('campusNew', 'New campus', 'landmark'),
             btn('control', 'Service controls', 'settings'),
@@ -500,6 +501,30 @@ export function action(a, id, ctx) {
           pin('pin', 'Initial PIN') +
           '<small>Both accounts open with zero balances.</small>',
       )
+    case 'search':
+      return form(
+        a,
+        'Organization search',
+        field('term', 'Member, reference, ticket, product or order'),
+        'Search',
+      )
+    case 'cardStatus': {
+      const [key, card] = JSON.parse(id)
+      const record = find(find(s.members, key).cards, card)
+      return form(
+        a,
+        'Change card status',
+        hidden('member', key) +
+          hidden('card', card) +
+          '<p>' +
+          esc(key) +
+          ' · ' +
+          esc(record.status) +
+          '</p>' +
+          tick('revoke', 'Permanently revoke this card instead', false),
+        record.status === 'active' ? 'Confirm lock or revocation' : 'Confirm unlock or revocation',
+      )
+    }
     case 'person':
       return dialog(
         m.name,
@@ -513,6 +538,14 @@ export function action(a, id, ctx) {
             rights('notes') ? btn('note', 'Note', '', 'button', id) : '',
             rights('reset') ? btn('reset', 'Reset PIN', '', 'button', id) : '',
             s.role === 'dev' ? btn('manage', 'Manage', '', 'button', id) : '',
+          ),
+          ...(m.cards || []).map((x) =>
+            row(
+              esc('Card · ' + (x.last4 || x.id.slice(-4)) + ' · ' + x.status),
+              s.role === 'dev' && ['active', 'paused'].includes(x.status)
+                ? btn('cardStatus', 'Status', '', 'button', JSON.stringify([id, x.id]))
+                : '',
+            ),
           ),
           ...(m.notes || []).map((x) => `<p>${esc(x.note)} · ${fmt(x.date)}</p>`),
         ),

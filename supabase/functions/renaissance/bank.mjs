@@ -189,12 +189,34 @@ function profile(d, i, revision) {
     Object.assign(result, {
       member: pick(
         m,
-        'name checking savings points rank goals notifications transactions budget bills preferences nickname design limit countLimit cardFrozen replacement assignments',
+        'name checking savings points rank goals notifications budget bills preferences nickname design limit countLimit cardFrozen replacement assignments',
       ),
       cards: list(m.v5Cards).map((x) => pick(x, 'id status issuedAt last4')),
       classes: s.classes.filter((x) => x.roster.includes(k)).map((x) => pick(x, 'id title task target')),
       tickets: s.tickets.filter((t) => t.member === k),
     })
+  }
+  if (self) {
+    const rows = list(m.transactions)
+    result.member.transactions = rows.slice(0, 24)
+    result.member.historyCount = rows.length
+    const spend = { 7: {}, 30: {}, 90: {} }
+    let monthCents = 0
+    for (const t of rows) {
+      if (!(t.amount < 0) || ['Transfer', 'Goal'].includes(t.type)) continue
+      const n = Math.round(Math.abs(t.amount) * 100)
+      if (t.date?.slice(0, 7) === nowDay().slice(0, 7)) monthCents += n
+      const category = ['Food & drink', 'Shopping', 'Activities', 'Bills', 'Payments'].includes(
+        t.category,
+      )
+        ? t.category
+        : 'Other'
+      const age = Date.now() - Date.parse(t.date)
+      for (const days of [7, 30, 90])
+        if (age < days * 86400000) spend[days][category] = (spend[days][category] || 0) + n
+    }
+    result.member.spend = spend
+    result.member.monthCents = monthCents
   }
   if (self || r.includes('sell')) {
     result.products = s.products
@@ -723,6 +745,16 @@ async function change(d, i, p, db) {
       ;((s.notes ??= {})[key] ??= []).unshift({ actor, date: stamp(), note: label(p.note, 300) })
       break
     }
+    case 'cardStatus': {
+      requireThat(dev)
+      const key = single()
+      const a = d.members[key],
+        card = find(a.v5Cards, p.card)
+      valid(['active', 'paused'].includes(card.status), 'This card can no longer be changed.')
+      card.status = p.revoke === true ? 'revoked' : card.status === 'active' ? 'paused' : 'active'
+      notify(a, 'Card ending ' + (card.last4 || card.id.slice(-4)) + ' · ' + card.status, 'Card')
+      break
+    }
     case 'issue': {
       grant('issue')
       res.print = []
@@ -730,7 +762,7 @@ async function change(d, i, p, db) {
         feature(d, c, key, 'cards')
         const a = d.members[key]
         for (const card of list(a.v5Cards))
-          if (['active', 'issued'].includes(card.status)) card.status = 'replaced'
+          if (['active', 'issued', 'paused'].includes(card.status)) card.status = 'replaced'
         const token =
           'AC5-' +
           Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0'))
@@ -961,6 +993,42 @@ export function createBank(db) {
     )
     const { actor, campus: c } = i
     if (op === 'state') return profile(d, i, revision)
+    if (op === 'history') {
+      requireThat(i.role === 'member')
+      const start = integer(p.start, 10000000, 0)
+      const rows = list(d.members[i.account].transactions)
+      requireThat(p.revision === revision, 'Records changed. Refresh and try again.', 409)
+      return { rows: rows.slice(start, start + 96), count: rows.length }
+    }
+    if (op === 'search') {
+      requireThat(i.role === 'dev')
+      const term = label(p.term, 80).toLowerCase()
+      valid(term.length > 1, 'Use at least two characters.')
+      const matches = []
+      function add(kind, scope, reference, title) {
+        if (matches.length >= 60) return
+        if ([reference, title, scope].join(' ').toLowerCase().includes(term))
+          matches.push({ kind, scope, reference, title })
+      }
+      for (const [key, a] of Object.entries(d.members)) {
+        add('Member', campus(a), key, a.name)
+        for (const t of list(a.transactions))
+          if (
+            [t.id, t.ref].some((x) =>
+              String(x || '')
+                .toLowerCase()
+                .includes(term),
+            )
+          )
+            add('Transaction', campus(a), t.ref || t.id, t.type)
+      }
+      for (const [scope, space] of Object.entries(d.v2?.spaces || {})) {
+        for (const x of list(space.tickets)) add('Ticket', scope, x.id, x.title)
+        for (const x of list(space.orders)) add('Order', scope, x.id, x.status)
+        for (const x of list(space.products)) add('Product', scope, x.id, x.title)
+      }
+      return { matches }
+    }
     if (op === 'health') {
       requireThat(i.role === 'dev')
       return rpc('health')
