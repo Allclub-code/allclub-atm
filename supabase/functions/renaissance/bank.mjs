@@ -21,14 +21,15 @@ const campus=m=>m.campus||'main'
 const memberKey=(d,k)=>{
  const n=clean(k).toUpperCase().replace(/^ACC/,'')
  if(!/^\d{1,15}$/.test(n))return ''
- return [n,'ACC'+n].find(id=>Object.hasOwn(d.members,id))||''
+ return [clean(k).toUpperCase(),n,'ACC'+n].find(id=>Object.hasOwn(d.members,id))||''
 }
 const campuses=d=>({main:'Main Campus',west:'West Campus',...d.v2?.campuses})
 const paused=(d,c,k)=>!!(d.devControls?.bank?.locked||d.devControls?.campuses?.[c]?.locked||d.devControls?.members?.[k]?.locked||d.members[k]?.locked||d.members[k]?.devLock?.locked||d.members[k]?.archived)
-function feature(d,c,k,f){
+function enabled(d,c,k,f){
  const flags=d.v5Flags||{}
- requireThat(flags.global?.[f]!==false&&flags.campus?.[c]?.[f]!==false&&flags.members?.[k]?.[f]!==false,'This service is paused.')
+ return flags.global?.[f]!==false&&flags.campus?.[c]?.[f]!==false&&flags.members?.[k]?.[f]!==false
 }
+function feature(d,c,k,f){requireThat(enabled(d,c,k,f),'This service is paused.')}
 const pick=(o,fields)=>Object.fromEntries(fields.split(' ').filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]))
 const list=(a=[])=>Array.isArray(a)?a:[]
 const find=(a,id)=>{const v=list(a).find(x=>x.id===id);valid(v,'Record unavailable.');return v}
@@ -146,7 +147,7 @@ function due(m,b,id){
  b.status='Paid'
 }
 function checkCard(m,total){
- requireThat(!m.cardFrozen&&list(m.v5Cards).some(x=>x.status==='active'),'Activate or unlock your card first.')
+ requireThat(!m.cardFrozen&&list(m.v5Cards).some(x=>x.status==='active')&&!m.devCardFrozen,'Activate or unlock your card first.')
  const today=list(m.transactions).filter(t=>t.type==='Card purchase'&&t.date.slice(0,10)===nowDay())
  valid(today.length<(m.countLimit??10)&&today.reduce((n,t)=>n+cents(Math.abs(t.amount)),total)<=(m.limit??25000),'Daily card limit reached.')
 }
@@ -203,11 +204,12 @@ async function change(d,i,p,db){
  }
  case 'cancelBill':{own('bills');const b=find(m.bills,p.bill);valid(b.status==='Scheduled');b.status='Canceled';break}
  case 'payDue':{
-  requireThat(dev)
+  requireThat(dev||role==='billing')
+  receipt.processed=0
   for(const [key,a] of Object.entries(d.members)){
-   if(campus(a)!==c||paused(d,c,key))continue
+   if(campus(a)!==c||paused(d,c,key)||!enabled(d,c,key,'bills'))continue
    for(const b of list(a.bills))if(b.status==='Scheduled'&&b.date<=nowDay()){
-    feature(d,c,key,'bills')
+    receipt.processed++
     if(cents(a[b.wallet],true)>=b.cents)due(a,b,id)
     else {b.status='Failed';notify(a,'Payment failed · '+b.title)}
    }
@@ -310,6 +312,15 @@ async function change(d,i,p,db){
   if(op==='open'){valid(!a,'Drawer already open.');s.drawers.unshift({id,actor,opened:stamp(),opening:counted,expected:counted})}
   else{valid(a,'Open a drawer first.');a.closed=stamp();a.counted=counted;a.variance=counted-a.expected}
   break
+ }
+ case 'verify':{
+  grant('cash')
+  const key=single(),a=d.members[key]
+  const code=String(p.code||'').trim().toUpperCase()
+  requireThat(/^AC5-[0-9A-F]{24}$/.test(code)&&!a.cardFrozen,'Card could not be verified.')
+  const digest=await hash(code)
+  requireThat(list(a.v5Cards).some(x=>x.status==='active'&&x.digest===digest),'Card could not be verified.')
+  receipt.verified=key;break
  }
  case 'staffTransfer':{
   grant('cash')
@@ -438,6 +449,16 @@ async function change(d,i,p,db){
   }
   break
  }
+ case 'staffAccess':{
+  requireThat(dev)
+  const role=one(p.role,['admin','banker','store']),user=label(p.user,40)
+  const a=role==='admin'&&Object.hasOwn(d.coachAccounts||{},user)?d.coachAccounts[user]:
+   list(d.v2.staff).find(x=>x.user===user&&x.role===role)
+  valid(a&&[c,'all'].includes(a.campus),'Named staff account required.')
+  a.enabled=!a.enabled
+  if(!a.enabled)res.endActor=role+':'+user
+  break
+ }
  case 'permission':{
   requireThat(dev)
   const allowed=one(p.role,['banker','store','admin']),who=allowed+':'+label(p.user,40)
@@ -507,6 +528,7 @@ export function createBank(db){
   if(op==='state')return profile(d,i,revision)
   if(op==='health'){requireThat(i.role==='dev');return rpc('health')}
   await db.rate('v2:activity:'+digest,90,60)
+  if(op==='verify')await db.rate('v2:verify:'+actor,12,600)
   if(op==='pin')await db.rate('v2:pin:'+actor,5,600)
   valid(typeof p.id==='string'&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(p.id))
   // Never fingerprint low-entropy secrets in a database record.
@@ -530,12 +552,35 @@ export function createBank(db){
  }
 }
 
-export function handler(bank,origin){
+// This entry point only processes server-owned, due bills. The caller cannot
+// choose amounts, identities or destinations. Conflicts can safely wait a run.
+export async function runBilling(db){
+ const {data}=await db.rpc('read',{})
+ let processed=0
+ for(const c of Object.keys(campuses(data))){
+  const {data:d,revision}=await db.rpc('read',{})
+  const id=uuid(),actor='system:billing',op='payDue'
+  const {receipt}=await change(d,{actor,role:'billing',campus:c},{id,op},db)
+  if(!receipt.processed)continue
+  d.updatedAt=stamp()
+  ;(d.auditLog??=[]).unshift({id,date:d.updatedAt,actor,action:op,campus:c})
+  const r=await db.rpc('billing',{revision,data:d,context:{id,op,actor,scope:c,receipt,fp:await hash(id)}})
+  requireThat(!r.conflict&&r.receipt,'Busy. Retry the billing job.',409)
+  processed+=receipt.processed
+ }
+ return {processed}
+}
+export function handler(bank,origin,jobs){
  return async req=>{
   const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, apikey, x-accu-session','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'}
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
   try{
    requireThat(req.method==='POST'&&(!req.headers.has('origin')||req.headers.get('origin')===origin))
+   if(req.headers.has('x-accu-billing')){
+    requireThat(!req.headers.has('origin')&&jobs?.secret?.length>=32&&
+     await hash(req.headers.get('x-accu-billing'))===await hash(jobs.secret))
+    return Response.json(await jobs.run(),{headers})
+   }
    valid(req.headers.get('content-type')?.startsWith('application/json'))
    const raw=await req.text()
    valid(raw.length<=30000)

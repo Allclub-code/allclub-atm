@@ -33,6 +33,7 @@ const rights=f=>s.rights?.includes(f)
 const available=(a,fn)=>a?.length?a.map(fn).join(''):empty('Nothing here yet.')
 const find=(list,id)=>list?.find(x=>String(x.id)===id)
 const roleNames={member:'Member',banker:'Teller',admin:'Coach',store:'Seller',dev:'Developer'}
+let sessionTimer,lastRead=0
 let s={},m={},token='',campuses={main:'Main Campus',west:'West Campus'},page='overview',busy=false,conceal=false,period=30,filter='',offset=0,account='',search='',cart={},discount=null,health=null,staffModule,noticeTimer,epoch=0,retry,theme='light'
 try{theme=localStorage.getItem('accu-mode')||theme}catch{}
 function setTheme(t){
@@ -45,7 +46,7 @@ function toast(message){
  noticeTimer=setTimeout(()=>$('#toast').textContent='',4800)
 }
 function reset(){
- app.classList.remove('expanded');epoch++;token='';s={};m={};health=null;cart={};discount=retry=null;search=filter=account='';offset=0
+ clearTimeout(sessionTimer);app.classList.remove('expanded');epoch++;token='';s={};m={};health=null;cart={};discount=retry=null;search=filter=account='';offset=0
  modal.close();modal.innerHTML='';$('#paper').replaceChildren();app.replaceChildren()
 }
 async function call(body){
@@ -63,7 +64,12 @@ async function call(body){
  }
 }
 function adopt(result){
- if(result.token)token=result.token
+ lastRead=Date.now()
+ if(result.token){
+  token=result.token
+  clearTimeout(sessionTimer)
+  sessionTimer=setTimeout(()=>{login();toast('Session ended. Please sign in again.')},45*60*1000)
+ }
  const {token:ignored,print,receipt,...rest}=result
  s=rest;m=s.member||{};campuses=s.campuses
 }
@@ -269,7 +275,7 @@ function action(a,id,b){
  case 'account':case 'category':go('activity');if(a==='account')account=id;else filter=id;return render()
  case 'next':case 'prev':offset+=a==='next'?12:-12;$('#records').innerHTML=records();return
  case 'csv':return s.member?exportCSV(filtered()):staffModule.action(a,id,ctx())
- case 'print':return printable(menu[page][0],modal.open?modal.querySelector('.receipt').outerHTML:page==='activity'?transactions(filtered()):$('#content').innerHTML)
+ case 'print':return printable(modal.open?$('#dialog-title').textContent:menu[page][0],modal.open?modal.querySelector('.receipt').outerHTML:page==='activity'?transactions(filtered()):$('#content').innerHTML)
  case 'statement':return form('statement','Monthly statement',field('month','Statement month','month',today().slice(0,7),`required max="${today().slice(0,7)}"`),'View statement')
  case 'tx':return receipt('Transaction details',`<h2>${money(t.amount)}</h2><p>${esc(t.note||t.type)}</p><p>${esc(t.account)} · ${esc(t.type)} · Posted</p><p>${esc(fmt(t.date))} · Ref ${esc(t.ref||t.id)}</p>`,t.id?btn('dispute','Dispute','shield-alert','button',t.id):'')
  case 'transfer':return form(a,'Transfer money',source('Move from')+`<p id="destination">To savings · ${show(m.checking)} available</p>`+amount(),'Transfer')
@@ -322,7 +328,10 @@ async function run(data,form){
  if(data.op==='quiz')return dialog('Budget practice',data.answer==='5'?'<p>Correct. Five weeks at $12 gives you $60.</p>':'<p>Divide the goal by the weekly savings. $60 ÷ $12 = 5 weeks.</p>')
  if(data.op==='statement'){
   const entries=txs().filter(t=>t.date?.slice(0,7)===data.month)
-  return receipt('Monthly statement',`<p>${esc(s.name)} · ${esc(s.account)} · ${esc(data.month)}</p>`+transactions(entries))
+  const credits=entries.filter(t=>t.amount>0).reduce((n,t)=>n+asCents(t.amount),0)
+  const debits=entries.filter(t=>t.amount<0).reduce((n,t)=>n-asCents(t.amount),0)
+  const summary=row('Posted credits',cash(credits),'item')+row('Posted debits',cash(debits),'item')+row('Net change',cash(credits-debits),'item')
+  return receipt('Monthly statement',`<p>${esc(s.name)} · ${esc(s.account)} · ${esc(data.month)}</p>`+summary+transactions(entries))
  }
  const auth=['login','demo'].includes(data.op)
  if(!auth&&data.op!=='state'&&!data.id)data.id=crypto.randomUUID()
@@ -354,17 +363,18 @@ async function run(data,form){
   if(result.print){
    dialog('Print issued cards',`<div class="receipt sheet">${result.print.map(x=>`<div class="physical">${brand}<b>${esc(x.name)}</b>${window.allclubBarcode(x.token)}<small>School simulation only · Keep private</small></div>`).join('')}</div><p>Codes appear once. Print now and keep them private.</p>`+btn('print','Print / PDF','printer'));return
   }
-  if(!auth&&m.preferences?.browser&&'Notification'in window&&Notification.permission==='granted'&&m.notifications?.[0]?.id!==previous){
+  if(!auth&&m.preferences?.browser&&(m.preferences.activity!==false||m.notifications?.[0]?.type==='Security')&&'Notification'in window&&Notification.permission==='granted'&&m.notifications?.[0]?.id!==previous){
    try{new Notification('All Club',{body:'You have a new campus banking notification.'})}catch{}
   }
   if(result.receipt){
    const r=result.receipt
+   if(r.verified)return receipt('Card verified','<p>Active card confirmed for '+esc(r.verified)+'</p>')
    if(r.total!=null||r.ticket||r.member)return receipt(result.repeated?'Previously confirmed':'Confirmed',`<h2>${r.total!=null?money(r.total):esc(r.ticket||r.member)}</h2><p>${esc(r.op)} · ${fmt(r.date)}</p><small>Ref ${esc(r.id)}</small>`)
    toast(result.repeated?'Already confirmed.':'Changes saved.')
   }else if(!auth)toast('Up to date.')
  }catch(e){
   if(current!==epoch)return
-  if(e.uncertain&&data.id&&!data.pin){
+  if(e.uncertain&&data.id&&!data.pin&&data.op!=='verify'){
    retry=data
    dialog('Confirmation unavailable','<p>Review your account activity before submitting another payment. A retry uses this same request number.</p>'+group(btn('retry','Retry safely','refresh-cw'),btn('close','Close')))
   }else reportError(e,form)
@@ -395,6 +405,7 @@ document.addEventListener('change',({target:t})=>{
 })
 document.addEventListener('input',({target:t})=>{
  if(t.name==='search'){search=t.value;offset=0;$('#records').innerHTML=records()}
+ if(t.name==='logSearch')for(const x of document.querySelectorAll('#content .item'))x.hidden=!x.textContent.toLowerCase().includes(t.value.toLowerCase())
  if(t.name==='rosterSearch')for(const x of document.querySelectorAll('[data-person]'))x.hidden=!x.textContent.toLowerCase().includes(t.value.toLowerCase())
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&app.classList.contains('expanded'))action('menu')})
@@ -404,6 +415,9 @@ function network(){
  n.textContent=navigator.onLine?'':'Offline · Changes require a connection.'
 }
 window.addEventListener('online',network);window.addEventListener('offline',network);network()
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&token&&!busy&&!modal.open&&navigator.onLine&&Date.now()-lastRead>60000)run({op:'state'})
+})
 window.addEventListener('pagehide',()=>{if(token)login()})
 if('serviceWorker'in navigator){
  navigator.serviceWorker.register('./sw.js').then(reg=>{

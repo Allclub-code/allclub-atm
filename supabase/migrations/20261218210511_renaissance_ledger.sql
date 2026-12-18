@@ -167,7 +167,7 @@ begin
     'journal',(select coalesce(jsonb_agg(e),'[]') from (select id,revision,operation,actor,scope,created from renaissance.journal order by revision desc limit 150)e)
    );
  end if;
- if task in ('commit','start') then
+ if task in ('commit','start','billing') then
    select * into strict s from public.club_state where id='main' for update;
  else
    select b.id,b.data||jsonb_build_object('v2',v.body),b.version,b.updated_at into strict s
@@ -184,8 +184,12 @@ begin
  if task='read' then
    return jsonb_build_object('identity',ident,'revision',s.version,'data',s.data);
  end if;
+ if task='billing' then
+  if ctx->>'op' is distinct from 'payDue' then raise exception 'Expected billing job'; end if;
+  ident:=jsonb_build_object('actor','system:billing','campus',ctx->>'scope','role','billing');
+ end if;
  if ident is null then return '{"expired":true}'; end if;
- if task='commit' then
+ if task in ('commit','billing') then
   if ctx->>'actor' is distinct from ident->>'actor' or ctx->>'scope' is distinct from ident->>'campus' then raise exception 'Session mismatch'; end if;
   select * into j from renaissance.journal where id=(ctx->>'id')::uuid;
   if found then

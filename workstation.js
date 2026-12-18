@@ -32,7 +32,7 @@ export function view(ctx){
  const stat=(title,n)=>card(title,`<h2 class="big">${esc(n)}</h2>`)
  const metrics=`<div class="metrics">${summary(s).map(a=>stat(...a)).join('')}</div>`
  const item=(title,subtitle,tools='')=>row(`<div class="grow"><b>${esc(title)}</b><small>${esc(subtitle)}</small></div>`,tools,'item')
- const launch=group(cashier?btn('deposit','Deposit','banknote-arrow-down','button primary')+btn('cashOut','Withdraw','banknote-arrow-up')+btn('staffTransfer','Transfer','arrow-left-right')+btn('bulk','Bulk deposit','coins')+btn(drawer?'closeTill':'open',drawer?'Close drawer':'Open drawer','wallet'):'',
+ const launch=group(cashier?btn('verify','Verify card','badge-check')+btn('deposit','Deposit','banknote-arrow-down','button primary')+btn('cashOut','Withdraw','banknote-arrow-up')+btn('staffTransfer','Transfer','arrow-left-right')+btn('bulk','Bulk deposit','coins')+btn(drawer?'closeTill':'open',drawer?'Close drawer':'Open drawer','wallet'):'',
  rights('create')?btn('create','New member','user-round-plus'):'',
  rights('issue')?btn('issue','Issue cards','credit-card'):'',
  rights('teach')?btn('class','New class','graduation-cap'):'',
@@ -60,9 +60,9 @@ export function view(ctx){
  case 'announcements':return card('Campus announcements',available(s.announcements,x=>item(x.message,fmt(x.date))),btn('announce','Post','megaphone'))
  case 'reports':return stack(card('Campus summary',metrics,printTools()),dev?campuses():'',s.drawers?drawers()+movements():'',s.orders?inventory()+sales():'',s.classes?classes():'',s.members?people():'')
  case 'admin':return stack(card('Administration',group(btn('staff','New staff','users'),btn('campusNew','New campus','landmark'),btn('control','Service controls','settings'),btn('payDue','Process due payments','calendar-days'),btn('go','Diagnostics','activity','button','logs'))),
- campuses(),card('Campus access',available([...s.staff,...(!s.controls.namedOnly?[{role:'store',user:'store',enabled:true},{role:'banker',user:'banker',enabled:true}]:[])],x=>item(x.user+' · '+options[x.role],x.enabled?permissions[x.role].filter(f=>s.grants[x.role+':'+x.user]?.[f]!==false).join(', '):'Disabled',btn('permission','Edit grants','','button',x.role+':'+x.user)))),
+ campuses(),card('Campus access',available([...s.staff,...(!s.controls.namedOnly?[{role:'store',user:'store',enabled:true},{role:'banker',user:'banker',enabled:true}]:[])],x=>item(x.user+' · '+options[x.role],x.enabled?permissions[x.role].filter(f=>s.grants[x.role+':'+x.user]?.[f]!==false).join(', '):'Disabled',group(btn('permission','Edit grants','','button',x.role+':'+x.user),s.staff.includes(x)?btn('staffAccess',x.enabled?'Disable':'Enable','','button',x.role+':'+x.user):'')))),
  card('Service controls',Object.entries(features).map(([k,v])=>item(v,(k==='bank'?s.controls.locked:k==='campus'?s.controls.local:k==='namedOnly'?s.controls.namedOnly:s.controls.flags[k]===false)?'On':'Off')).join('')))
- case 'logs':return stack(card('Ledger health',`<p>${h.active?'Active':'Pending'} · ${h.entries} journals · ${h.imbalances} imbalances</p><p>Unreconciled accounts · ${esc(h.mismatches.join(', ')||'None')}</p><p>Project Renaissance 2.0.0 · Revision ${s.revision}</p>`,group(ib('refresh','refresh-cw','Refresh'),printTools())),
+ case 'logs':return stack(card('Search activity',field('logSearch','Search journals, sessions and events','search','','placeholder="Enter an actor, event or reference"')),card('Ledger health',`<p>${h.active?'Active':'Pending'} · ${h.entries} journals · ${h.imbalances} imbalances</p><p>Unreconciled accounts · ${esc(h.mismatches.join(', ')||'None')}</p><p>Project Renaissance 2.0.0 · Revision ${s.revision}</p>`,group(ib('refresh','refresh-cw','Refresh'),printTools())),
  card('Recovery snapshots',available(h.snapshots,x=>item('Revision '+x.revision,new Date(x.created).toLocaleString())),btn('snapshot','Create snapshot','download')),
  card('Sessions',available(h.sessions,x=>item(x.actor,'Expires '+new Date(x.expires).toLocaleString(),btn('revoke','Revoke','','button',x.id)))),
  card('Security events',available(h.events,x=>item(x.event,x.actor+' · '+x.scope+' · '+new Date(x.created).toLocaleString()))),
@@ -83,6 +83,7 @@ export function action(a,id,ctx){
  case 'csv':return exportCSV(ctx.page==='logs'?[...health.journal,...health.events,...s.audit]:reportRows(s))
  case 'open':case 'closeTill':return form(a==='open'?'open':'close',a==='open'?'Open drawer':'Close and reconcile',amount(a==='open'?'Opening cash ($)':'Counted cash ($)','','0'))
  case 'deposit':case 'cashOut':case 'bulk':case 'reward':return form(a,({deposit:'Deposit',cashOut:'Withdrawal',bulk:'Bulk deposit',reward:'Student rewards'})[a],(['bulk','reward'].includes(a)?roster():member())+source('Account')+amount('Amount per member ($)')+note)
+ case 'verify':return form(a,'Verify a physical card',member()+field('code','Scan card code','password','','required autocomplete="off"'),'Verify')
  case 'staffTransfer':return form(a,'Member transfer',member()+source()+field('recipient','Recipient number')+amount()+note)
  case 'voucher':{
   const x=find(s.movements,id)
@@ -112,6 +113,10 @@ export function action(a,id,ctx){
  case 'discount':return form(a,'Set discount',field('code','Code')+field('percent','Percentage','number','','min="1" max="90" required')+tick('active','Available',true))
  case 'staff':return form(a,'Register staff',select('role','Role',options)+field('user','Username')+pin('pin','Staff PIN'))
  case 'campusNew':return form('campus','Add campus',field('code','Lowercase campus code')+field('title','Campus name'))
+ case 'staffAccess':{
+  const [role,user]=id.split(':')
+  return form(a,'Change staff access?',hidden('role',role)+hidden('user',user)+'<p>Toggle access for '+esc(user)+' on every assigned campus.</p>')
+ }
  case 'permission':{
   const [role,user]=id.split(':')
   return form(a,'Edit access · '+user,hidden('role',role)+hidden('user',user)+select('feature','Permission',Object.fromEntries(permissions[role].map(k=>[k,k])))+tick('enabled','Allow this permission',false),'Confirm permission')

@@ -80,5 +80,5 @@ export async function fixture(host){
  const demoBank=createBank({...db,rate:async()=>{}})
  const login=(role='member',campus='main',username=({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role)=>bank({op:'login',role,username,campus,secret:secret[role]})
  const demo=(role,campus)=>demoBank({op:'login',role,campus,username:({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role,secret:secret[role]})
- return {query,bank,login,demo,close}
+ return {query,db,bank,login,demo,close}
 }
