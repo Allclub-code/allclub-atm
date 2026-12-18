@@ -1,12 +1,12 @@
 # Verification report
 
-Tested application revision `35ef4f6a4c57fcabced72ecff8a6c483baa8f03d`, based on main `5d81ef83f82b1fce847e6f769cd2ff0f15da156d`. Node 24.22.3, PostgreSQL 17.12 with pgcrypto, Chromium, Playwright and axe-core ran in isolated Cloud staging. All 21 automated test cases passed. Deno 2.9.9 also type-checked the Edge Function entry point.
+Tested application revision `8c4651c38139c938e91a414c8800664d3f8f79dd`, based on main `5d81ef83f82b1fce847e6f769cd2ff0f15da156d`. Node 24.22.3, PostgreSQL 17.12 with pgcrypto, Chromium, Playwright and axe-core ran in isolated Cloud staging. All 22 automated test cases passed. Deno 2.9.9 also type-checked the Edge Function entry point.
 
 | Suite | Cases | Observed passing checks |
 | --- | ---: | --- |
 | Legacy scanner and client | 5 | Camera cleanup and focus, logout races, uncertain writes, timeout and operation override |
 | Staging migration | 1 | Incorrect approval rejection, exact cents, source preservation, one-time opening, service boundary, legacy posting and reconciliation |
-| Banking domain and PostgreSQL | 9 | Authentication, throttling, membership, teller and owner grants, revocation, campus isolation, deposits, bulk, withdrawals, independent approvals, cents, overdraft, competing requests, inter-campus payment, duplicate replay, limits, stock, checkout, refund, goals, bills, support privacy, card issuance, verification, snapshots, scheduled job authorization, repeat runs and ledger reconciliation |
+| Banking domain and PostgreSQL | 10 | Authentication, throttling, membership, teller and owner grants, revocation, campus isolation, deposits, bulk, withdrawals, independent approvals, cents, overdraft, competing requests, inter-campus payment, duplicate replay, limits, stock, checkout, refund, goals, bills, support privacy, card issuance, verification, snapshots, scheduled job authorization, repeat runs, owner search, individual cards, revision-bound pagination and ledger reconciliation |
 | Static route compatibility | 1 | Mocked Pages subpath and public responses, production login without a demo, both campus entries, developer entry, masked resets |
 | Browser journeys | 5 | Keyboard navigation, 320–1440px layout sweep, light and dark, high contrast selection, member transactions, checkout and refund request, staff navigation, teller posting, printable card SVG, statement print content, CSV download, coach reply, activity search, snapshot and offline navigation |
 
