@@ -122,3 +122,8 @@ body[data-status-autostart] .developer-entry{border-radius:4px;box-shadow:none}
 }
 @media print{.club-support{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Keep the campus entry points recognizable under the Renaissance identity. */
+@font-face{font-family:Manrope;src:url(assets/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+body.club-main,body.club-west,body.club-dev{--bank-navy:#102a52;--club-deep:#102a52;--club-paper:#f4f6fa;--club-ink:#10294d;--club-accent:#8f2045;--club-soft:#f8e8ee;--club-bright:#d7e4ff;font-family:Manrope,system-ui,sans-serif!important}
+.club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{background:white url(assets/accu.svg) center/88% auto no-repeat!important;width:50px!important;height:48px!important;border-radius:6px!important}
+@media(max-width:600px){.club-logo-box,.brand-emblem,.brandbar .logo,.auth-symbol{width:38px!important;height:36px!important}}

@@ -63,6 +63,7 @@ export function view(ctx){
  campuses(),card('Campus access',available([...s.staff,...(!s.controls.namedOnly?[{role:'store',user:'store',enabled:true},{role:'banker',user:'banker',enabled:true}]:[])],x=>item(x.user+' · '+options[x.role],x.enabled?permissions[x.role].filter(f=>s.grants[x.role+':'+x.user]?.[f]!==false).join(', '):'Disabled',btn('permission','Edit grants','','button',x.role+':'+x.user)))),
  card('Service controls',Object.entries(features).map(([k,v])=>item(v,(k==='bank'?s.controls.locked:k==='campus'?s.controls.local:k==='namedOnly'?s.controls.namedOnly:s.controls.flags[k]===false)?'On':'Off')).join('')))
  case 'logs':return stack(card('Ledger health',`<p>${h.active?'Active':'Pending'} · ${h.entries} journals · ${h.imbalances} imbalances</p><p>Unreconciled accounts · ${esc(h.mismatches.join(', ')||'None')}</p><p>Project Renaissance 2.0.0 · Revision ${s.revision}</p>`,group(ib('refresh','refresh-cw','Refresh'),printTools())),
+ card('Recovery snapshots',available(h.snapshots,x=>item('Revision '+x.revision,new Date(x.created).toLocaleString())),btn('snapshot','Create snapshot','download')),
  card('Sessions',available(h.sessions,x=>item(x.actor,'Expires '+new Date(x.expires).toLocaleString(),btn('revoke','Revoke','','button',x.id)))),
  card('Security events',available(h.events,x=>item(x.event,x.actor+' · '+x.scope+' · '+new Date(x.created).toLocaleString()))),
  card('Journal',available(h.journal,x=>item(x.operation+' · '+x.actor,x.scope+' · '+x.id,'v'+x.revision))),
@@ -117,6 +118,7 @@ export function action(a,id,ctx){
  }
  case 'control':return form(a,'Service controls',select('feature','Control',features)+tick('enabled','Turn selected control on',false),'Confirm change')
  case 'payDue':return form(a,'Process due payments?','<p>Post all due simulated bills for this campus. Insufficient funds will mark payments as failed.</p>')
+ case 'snapshot':return form(a,'Save a recovery snapshot?','<p>Store a protected copy in this database. Recovery requires a separate owner review.</p>')
  case 'revoke':return form(a,'End this session?',hidden('session',id))
  }
 }

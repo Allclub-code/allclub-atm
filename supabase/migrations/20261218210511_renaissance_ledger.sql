@@ -4,6 +4,15 @@ create schema renaissance;
 revoke all on schema renaissance from public, anon, authenticated;
 grant usage on schema renaissance to service_role;
 
+-- V6 whole-record saves must never receive or replace V2-only staff hashes and tickets.
+create table renaissance.private_state (
+ singleton boolean primary key default true check(singleton),
+ body jsonb not null
+);
+create table renaissance.snapshots (
+ id uuid primary key, revision bigint not null, created timestamptz not null default now(),
+ body jsonb not null, services jsonb not null
+);
 create table renaissance.activation (
   singleton boolean primary key default true check(singleton),
   revision bigint not null, approved_digest text not null, opened timestamptz default now()
@@ -34,11 +43,12 @@ create index events_by_date on renaissance.events(created desc);
 do $$
 declare t text;
 begin
- foreach t in array array['activation','journal','lines','sessions','events'] loop
+ foreach t in array array['private_state','snapshots','activation','journal','lines','sessions','events'] loop
   execute format('alter table renaissance.%I enable row level security', t);
  end loop;
 end $$;
 grant select,insert on all tables in schema renaissance to service_role;
+grant update on renaissance.private_state to service_role;
 grant delete on renaissance.sessions to service_role;
 grant usage on all sequences in schema renaissance to service_role;
 
@@ -96,6 +106,9 @@ begin
     s.data->>'securityVersion' is distinct from '6' or
     exists (select from jsonb_each(s.data->'members') where nullif(value->>'pinHash','') is null or value ? 'pin')
  then raise exception 'Opening verification failed'; end if;
+ if s.data ? 'v2' then raise exception 'Unexpected V2 data in legacy record'; end if;
+ insert into renaissance.private_state(body) values('{}');
+ insert into renaissance.snapshots(id,revision,body,services) values(batch,s.version,s.data,'{}');
  insert into renaissance.activation(revision,approved_digest) values(s.version,expected->>'digest');
  insert into renaissance.journal(id,revision,actor,operation,scope)
  values(batch,s.version,'owner','opening','all');
@@ -107,7 +120,7 @@ set search_path = pg_catalog as $$
 declare ctx jsonb; batch uuid;
 begin
  if old.id<>'main' or not exists(select from renaissance.activation) then return new; end if;
- if new.id<>old.id or new.version<>old.version+1 then raise exception 'Expected next revision'; end if;
+ if new.data ? 'v2' or new.id<>old.id or new.version<>old.version+1 then raise exception 'Expected next revision'; end if;
  ctx:=nullif(current_setting('renaissance.request',true),'')::jsonb;
  batch:=coalesce((ctx->>'id')::uuid,gen_random_uuid());
  insert into renaissance.journal(id,revision,actor,operation,scope,fingerprint,receipt)
@@ -147,6 +160,7 @@ begin
    return 'true';
  elsif task='health' then
    return renaissance.checks() || jsonb_build_object(
+    'snapshots',(select coalesce(jsonb_agg(e),'[]') from (select id,revision,created from renaissance.snapshots order by created desc limit 30)e),
     'sessions',(select coalesce(jsonb_agg(jsonb_build_object('id',identity_record->>'id','actor',identity_record->>'actor','expires',expires)),'[]')
                 from renaissance.sessions where expires>now()),
     'events',(select coalesce(jsonb_agg(e),'[]') from (select * from renaissance.events order by created desc limit 100)e),
@@ -156,7 +170,8 @@ begin
  if task in ('commit','start') then
    select * into strict s from public.club_state where id='main' for update;
  else
-   select * into strict s from public.club_state where id='main';
+   select b.id,b.data||jsonb_build_object('v2',v.body),b.version,b.updated_at into strict s
+   from public.club_state b cross join renaissance.private_state v where b.id='main';
  end if;
  if not exists(select from renaissance.activation) then raise exception 'Opening review pending'; end if;
  if task='start' then
@@ -179,7 +194,13 @@ begin
   end if;
   if s.version<>(p->>'revision')::bigint then return '{"conflict":true}'; end if;
   perform set_config('renaissance.request',ctx::text,true);
-  update public.club_state set version=version+1, data=p->'data',updated_at=now() where id='main';
+  if ctx->>'op'='snapshot' then
+    if ident->>'role'<>'dev' then raise exception 'Owner only'; end if;
+    insert into renaissance.snapshots(id,revision,body,services)
+      select (ctx->>'id')::uuid,s.version,s.data,body from renaissance.private_state;
+  end if;
+  update renaissance.private_state set body=p->'data'->'v2' where body is distinct from p->'data'->'v2';
+  update public.club_state set version=version+1, data=(p->'data')-'v2',updated_at=now() where id='main';
   perform set_config('renaissance.request','',true);
   delete from renaissance.sessions where identity_record->>'id'=p->>'endSession'
     or identity_record->>'actor'=p->>'endActor';

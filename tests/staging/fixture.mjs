@@ -3,7 +3,7 @@ import pg from 'pg'
 import {randomInt,randomBytes,randomUUID,pbkdf2Sync} from 'node:crypto'
 import {readFile,readdir} from 'node:fs/promises'
 import {createBank,hash} from '../../supabase/functions/renaissance/bank.mjs'
-export async function fixture(host){
+export async function sandbox(host){
  if(!host.startsWith('/'))throw Error('Use a local test socket.')
  const config={host,user:'postgres',database:'postgres'}
  const admin=new pg.Client(config);await admin.connect()
@@ -16,6 +16,12 @@ export async function fixture(host){
  await pool.query(file.slice(file.indexOf('create table')))
  const dir=new URL('../../supabase/migrations/',import.meta.url)
  for(const name of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await pool.query(await readFile(new URL(name,dir),'utf8'))
+ return {query,pool,async close(){
+  await pool.end();await admin.query('drop database '+database);await admin.end()
+ }}
+}
+export async function fixture(host){
+ const {query,pool,close}=await sandbox(host)
  const limits=new Map()
  const db={
   async pin(p){return (await query("select crypt($1,gen_salt('bf',6)) as h",[p])).h},
@@ -66,13 +72,13 @@ export async function fixture(host){
   coachAccounts:{coach:{name:'Taylor',pinHash:await db.pin(secret.admin),enabled:true,campus:'all'}},bankerPinHash:await db.pin(secret.banker),storePinHash:await db.pin(secret.store),
   devAuth:{salt:salt.toString('base64'),iterations:210000,hash:pbkdf2Sync(secret.dev,salt,210000,32,'sha256').toString('base64')},
   v2:{spaces:{main:{products,discounts:[{code:'CLUB10',active:true,percent:10}]}}}}
+ const services=d.v2;delete d.v2
  await query("insert into club_state values('main',$1,1,now())",[d])
  await query('select renaissance.activate(renaissance.preflight())')
+ await query('update renaissance.private_state set body=$1',[services])
  const bank=createBank(db)
  const demoBank=createBank({...db,rate:async()=>{}})
  const login=(role='member',campus='main',username=({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role)=>bank({op:'login',role,username,campus,secret:secret[role]})
  const demo=(role,campus)=>demoBank({op:'login',role,campus,username:({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role,secret:secret[role]})
- return {query,bank,login,demo,async close(){
-  await pool.end();await admin.query('drop database '+database);await admin.end()
- }}
+ return {query,bank,login,demo,close}
 }

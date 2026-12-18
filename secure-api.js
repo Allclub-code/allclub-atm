@@ -83,3 +83,22 @@
  // Clear insecure caches left by earlier editions. No new credentials or member data are cached.
  try{for(const k of ['allclub_cu_v2','allclub_base'])localStorage.removeItem(k);}catch(_){}
 })();
+
+// Legacy PIN changes must not use unmasked browser prompts.
+window.requestClubPin = function (subject) {
+ return new Promise(resolve => {
+  const box = document.createElement('dialog')
+  box.setAttribute('aria-label','Reset PIN')
+  box.innerHTML = '<form method="dialog"><label><span></span><input type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="6" pattern="[0-9]{4,6}" autofocus required></label><button value="ok">Reset PIN</button><button value="cancel" formnovalidate>Cancel</button></form>'
+  box.querySelector('span').textContent = 'New 4–6 digit PIN for '+subject
+  box.addEventListener('close',()=>{
+   const input=box.querySelector('input')
+   const result=box.returnValue==='ok'?input.value:null
+   input.value=''
+   box.remove()
+   resolve(result)
+  },{once:true})
+  document.body.append(box)
+  box.showModal()
+ })
+}

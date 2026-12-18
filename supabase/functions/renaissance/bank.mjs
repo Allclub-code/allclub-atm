@@ -96,7 +96,7 @@ function profile(d,i,revision){
    result.members=Object.entries(d.members).filter(([,a])=>campus(a)===c&&!a.archived||dev&&campus(a)===c).map(([id,a])=>{
     const basic=publicMember(id,a)
     if(!dev&&!r.includes('cash')&&!r.includes('approve'))delete basic.checking,delete basic.savings
-    if(r.includes('notes'))basic.notes=a.v2notes
+    if(r.includes('notes'))basic.notes=s.notes?.[id]
     if(r.includes('teach'))basic.assignments=a.assignments
     if(dev||r.includes('issue'))basic.cards=list(a.v5Cards).map(x=>pick(x,'id status last4'))
     return basic
@@ -187,7 +187,7 @@ async function change(d,i,p,db){
  case 'budget': own();m.budget=cents(p.amount);break
  case 'goal':own();(m.goals??=[]).push({id:uuid(),name:label(p.title),saved:0,target:amount(cents(p.amount))});break
  case 'save':{
-  own();const g=find(m.goals,p.goal),n=cents(p.amount),saved=cents(g.saved,true)+n
+  own('transfers');const g=find(m.goals,p.goal),n=cents(p.amount),saved=cents(g.saved,true)+n
   valid(saved<=cents(g.target),'That exceeds your goal.')
   post(m,'savings',-n,'Toward '+g.name,'Goal',id)
   g.saved=amount(saved)
@@ -223,8 +223,8 @@ async function change(d,i,p,db){
  case 'activate': case 'lock':case 'lost':case 'replace':{
   own('cards')
   const card=list(m.v5Cards).find(x=>['issued','active'].includes(x.status))
-  if(op==='activate'){valid(card?.status==='issued');card.status='active';m.cardFrozen=false}
-  if(op==='lock'){valid(card?.status==='active');m.cardFrozen=!m.cardFrozen}
+  if(op==='activate'){valid(card?.status==='issued'&&!m.devCardFrozen,'Contact the office about this card lock.');card.status='active';m.cardFrozen=false}
+  if(op==='lock'){valid(card?.status==='active');requireThat(!m.devCardFrozen,'Contact the office about this card lock.');m.cardFrozen=!m.cardFrozen}
   if(op==='lost'||op==='replace'){
    if(op==='lost'){for(const x of list(m.v5Cards))x.status='lost';m.cardFrozen=true}
    m.replacement=true
@@ -370,7 +370,7 @@ async function change(d,i,p,db){
   grant('reset');const key=single();d.members[key].pinHash=await db.pin(pin(p.pin));res.endActor='member:'+key;notify(d.members[key],'PIN reset by staff.','Security');break
  }
  case 'note':{
-  grant('notes');const a=d.members[single()];(a.v2notes??=[]).unshift({actor,date:stamp(),note:label(p.note,300)});break
+  grant('notes');const key=single();((s.notes??={})[key]??=[]).unshift({actor,date:stamp(),note:label(p.note,300)});break
  }
  case 'issue':{
   grant('issue')
@@ -409,7 +409,7 @@ async function change(d,i,p,db){
   requireThat(dev);const key=memberKey(d,p.member),a=d.members[key]
   requireThat(a&&campus(a)===c)
   if(p.mode==='rename')a.name=label(p.title)
-  else if(p.mode==='card'){a.cardFrozen=!a.cardFrozen;notify(a,'Card lock updated by the office.','Security')}
+  else if(p.mode==='card'){a.cardFrozen=!a.cardFrozen;a.devCardFrozen=a.cardFrozen;notify(a,'Card lock updated by the office.','Security')}
   else{
    one(p.mode,['lock','unlock','archive','restore'])
    a.archived=p.mode==='archive'||(a.archived&&p.mode!=='restore')
@@ -458,6 +458,7 @@ async function change(d,i,p,db){
   }
   break
  }
+ case 'snapshot':requireThat(dev);break
  case 'revoke':requireThat(dev);res.endSession=label(p.session);break
  default:valid(false,'Unknown request.')
  }

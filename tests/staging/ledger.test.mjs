@@ -1,9 +1,9 @@
-import pg from 'pg'
+import {sandbox} from './fixture.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 test('V6 cutover, balanced legacy updates, rejected corruption, service boundary and reconciliation',async()=>{
- const c=new pg.Client()
- await c.connect()
+ const db=await sandbox(process.env.PGHOST)
+ const c=await db.pool.connect()
  const query=async sql=>(await c.query(sql)).rows[0]
  try{
   await query('begin')
@@ -31,5 +31,5 @@ test('V6 cutover, balanced legacy updates, rejected corruption, service boundary
   assert.equal((await query("select count(*)::int n from renaissance.lines")).n,5)
   assert.deepEqual((await query("select renaissance.checks() h")).h,{imbalances:0,mismatches:[],entries:2,active:true})
   await reject("delete from renaissance.journal",/permission denied/)
- }finally{await c.query('rollback');await c.end()}
+ }finally{await c.query('rollback');c.release();await db.close()}
 })
