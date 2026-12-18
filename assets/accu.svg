@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 90" role="img" aria-labelledby="name">
+ <title id="name">All Club Credit Union</title>
+ <defs>
+  <linearGradient id="ink" x2=".38" y2="1"><stop stop-color="#265288"/><stop offset="1" stop-color="#0b2349"/></linearGradient>
+  <linearGradient id="wine" x2="1" y2="0"><stop stop-color="#7b183e"/><stop offset="1" stop-color="#c33655"/></linearGradient>
+ </defs>
+ <path fill="url(#ink)" d="M1 85 43 6q2-4 7-4h5l-1 25-31 58Z"/>
+ <path fill="#0b2144" d="m43 6 7 21 13 25 20-4L61 7q-2-5-7-5h-4q-5 0-7 4"/>
+ <path fill="url(#wine)" d="M29 85 40 64 85 53 74 74Z"/>
+ <path fill="#861b40" d="M74 74 85 53 100 85H80Z"/>
+</svg>
