@@ -311,6 +311,16 @@ async function change(d,i,p,db){
   else{valid(a,'Open a drawer first.');a.closed=stamp();a.counted=counted;a.variance=counted-a.expected}
   break
  }
+ case 'staffTransfer':{
+  grant('cash')
+  const key=single(),dest=memberKey(d,p.recipient),other=d.members[dest]
+  valid(dest&&dest!==key&&!paused(d,campus(other),dest),'Recipient unavailable.')
+  feature(d,c,key,'payments');feature(d,campus(other),dest,'payments')
+  const w=wallet(p.from),n=cents(p.amount),note=label(p.note)
+  post(d.members[key],w,-n,'To '+dest+' '+note,'Payment',id,'Payments')
+  post(other,'checking',n,'From '+key+' '+note,'Payment',id)
+  log(key,-n,w,note);receipt.total=amount(n);break
+ }
  case 'deposit':case 'cashOut':case 'reward':case 'bulk':{
   const reward=op==='reward'
   grant(reward?'reward':'cash')

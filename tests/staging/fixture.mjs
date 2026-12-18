@@ -69,8 +69,10 @@ export async function fixture(host){
  await query("insert into club_state values('main',$1,1,now())",[d])
  await query('select renaissance.activate(renaissance.preflight())')
  const bank=createBank(db)
+ const demoBank=createBank({...db,rate:async()=>{}})
  const login=(role='member',campus='main',username=({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role)=>bank({op:'login',role,username,campus,secret:secret[role]})
- return {query,bank,login,async close(){
+ const demo=(role,campus)=>demoBank({op:'login',role,campus,username:({member:campus==='west'?'2011':'1042',admin:'coach'})[role]||role,secret:secret[role]})
+ return {query,bank,login,demo,async close(){
   await pool.end();await admin.query('drop database '+database);await admin.end()
  }}
 }

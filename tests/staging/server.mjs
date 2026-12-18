@@ -12,7 +12,7 @@ const server=http.createServer(async(req,res)=>{
    let raw=''
    for await(const chunk of req){raw+=chunk;if(raw.length>30000)throw Error()}
    const p=JSON.parse(raw)
-   const result=p.op==='demo'?await db.login(p.role,p.campus):await db.bank(p,req.headers['x-accu-session'])
+   const result=p.op==='demo'?await db.demo(p.role,p.campus):await db.bank(p,req.headers['x-accu-session'])
    res.setHeader('Content-Type','application/json')
    res.end(JSON.stringify(result));return
   }
