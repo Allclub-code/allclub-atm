@@ -1,0 +1,200 @@
+body.club-main,
+body.club-west,
+body.club-dev {
+  --club-deep: #102a52;
+  --club-paper: #f4f6fa;
+  --club-ink: #10294d;
+  --club-accent: #153a69;
+  --club-soft: #eaf0fa;
+  --club-bright: #e3edff;
+  --club-green: #153a69;
+  --bank-navy: #102a52;
+  --bank-blue: #285895;
+  --bank-radius: 12px;
+  --bank-line: #e1e6ee;
+  --bank-muted: #51637e;
+  --club-logo: url(assets/accu.svg);
+}
+body:has(.app-header:where(*)):has(.screen.active > .app-header) > .ac-header {
+  display: none;
+}
+body:has(#screen-member.active) #app,
+body #app:has(.ac-gateway):not(:has(.screen.active > .app-header)) {
+  max-width: none;
+  padding: 0;
+}
+#app .screen:has(> .ac-signin) {
+  background: none;
+  min-height: auto;
+  padding: 0 0 32px;
+}
+body .brand-emblem,
+body .auth-symbol {
+  background: white var(--club-logo) center/contain no-repeat !important;
+  width: 48px !important;
+  height: 46px !important;
+}
+body .auth-symbol {
+  margin: 0 auto 18px;
+}
+body .topline {
+  background: linear-gradient(90deg, var(--ac-navy) 0 66%, var(--ac-wine) 66%) !important;
+}
+body .auth-card {
+  border-radius: 15px;
+  border-top-color: var(--ac-wine);
+  box-shadow: 0 10px 55px #102a520c;
+}
+body .auth-card h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+body .brandbar,
+body header.app-header,
+body .tabs,
+body .sidebar,
+body .card,
+body .metric,
+body .member-card,
+body .v5-panel-hero,
+body .chart-card {
+  border-radius: 12px !important;
+}
+body .tabs .tab,
+body .sidebar .nav-btn {
+  font:
+    650 0.91rem Manrope,
+    sans-serif;
+  border-radius: 7px !important;
+}
+body .tabs .tab.active,
+body .sidebar .nav-btn.active {
+  font-weight: 800;
+}
+body button:not(.role-btn):not(.action-tile),
+body .btn,
+body input:not([type='checkbox']):not([type='radio']),
+body select,
+body textarea {
+  font-family: Manrope, system-ui, sans-serif;
+  border-radius: 7px;
+}
+body .login-wrap > button:not(.secondary),
+body .btn.primary {
+  background: var(--ac-navy) !important;
+  border: 1px solid var(--ac-navy) !important;
+  color: #fff !important;
+  font-weight: 750;
+}
+body .member-card {
+  background:
+    linear-gradient(90deg, #0c2449, #0c244980),
+    url(assets/campus.svg) center/cover !important;
+}
+body .page-heading h1,
+body .page-head h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+body .badge,
+body .chip {
+  max-width: 100%;
+}
+body .screen > .tabs .tab:focus-visible {
+  outline-offset: -3px;
+}
+#screen-member[data-shell].active {
+  display: block;
+  padding: 0;
+  max-width: none;
+}
+#screen-member[data-shell] > .tab-panel {
+  max-width: none;
+  margin: 0;
+  width: 100%;
+}
+#screen-member[data-shell]
+  #m-home
+  > :is(
+    .page-heading,
+    .bank-notice,
+    .hero-account,
+    .greet-card,
+    .grid2,
+    .quick-actions-bank,
+    .card:has(#m-recent),
+    .card:has([onclick='openMemberWithdraw()'])
+  ) {
+  display: none;
+}
+#screen-member[data-shell] #m-home .event-banner:empty {
+  display: none;
+}
+#screen-member[data-shell] .app-header {
+  display: none;
+}
+#screen-member[data-shell] .tab-panel.hidden {
+  display: none !important;
+}
+#screen-member[data-shell] #m-home .rank-hero {
+  margin-top: 0 !important;
+}
+#screen-member[data-shell] .tab-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#screen-member[data-shell] #m-home .greet-card {
+  display: none !important;
+}
+body:has(#screen-member.active) > .club-support {
+  display: none;
+}
+@media (max-width: 600px) {
+  .ac-gateway button.ac-choice {
+    flex-wrap: nowrap;
+  }
+  .ac-signin .login-wrap input {
+    font-size: 16px;
+  }
+}
+#screen-role .ac-gateway button.ac-choice {
+  background: white !important;
+  color: var(--ac-navy) !important;
+}
+#screen-role .ac-gateway button.ac-choice:hover {
+  background: #f6f9ff !important;
+  border-color: #5275a5 !important;
+}
+#screen-member[data-shell] > .tab-panel {
+  color: var(--club-ink);
+  color-scheme: light;
+  --muted: var(--bank-muted);
+  --accent: var(--club-accent);
+  --panel: white;
+}
+#screen-member[data-shell][data-concealed] #m-home .mini-board {
+  display: none !important;
+}
+#screen-member[data-shell] #m-home > .card:has(#m-recent),
+#screen-member[data-shell] #m-home > .quick-actions-bank {
+  display: none !important;
+}
+#screen-member[data-shell] > .tab-panel {
+  grid-area: auto !important;
+  width: 100%;
+  max-width: 100%;
+}
+body .tab-panel .muted,
+body .tab-panel #mission-sub {
+  color: #51637e;
+}
+body.club-dev .brandbar [hidden] {
+  display: none !important;
+}
+body .tab-panel .member-card .muted {
+  color: #e9f0fa;
+}
+body .tab-panel .rank-hero,
+body .tab-panel .mini-board {
+  border-radius: 12px;
+}

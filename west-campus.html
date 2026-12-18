@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>West Campus | All Club Credit Union</title>
 <meta name="theme-color" content="#112b51">
 <meta name="description" content="All Club Credit Union: a fictional digital banking portal for club play. No real funds or real financial accounts.">
@@ -613,121 +613,103 @@ tbody tr:hover{background:#faf6ff}
 
 
 <link rel="stylesheet" href="allclub-brand.css"><link rel="stylesheet" href="launch-status.css?v=1">
-<script src="./allclub-barcode.js"></script></head>
+<script src="./allclub-barcode.js"></script><link rel="icon" href="./assets/accu.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icon-180.png">
+<link rel="preload" href="./assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./gateway.css?v=renaissance">
+<link rel="stylesheet" href="./portal.css?v=renaissance">
+<link rel="preload" as="style" href="./overview.css?v=renaissance">
+</head>
 <body class="club-west">
-<div class="campus-banner"><strong>ALL CLUB CREDIT UNION</strong><span>West Campus</span><a href="index.html?v=20261216-launch">Switch Campus ↗</a></div>
-<div id="app">
-
-  <!-- ========== ROLE SELECT ========== -->
-  <div id="screen-role" class="screen active">
-    <div id="campus-safety-banner" class="safety-status" hidden></div>
-    <div class="public-topbar">
-      <div class="public-topbar-inner"><span>ALL CLUB CREDIT UNION</span><span class="public-topbar-note">DEMONSTRATION BANKING PLATFORM &nbsp;·&nbsp; FICTIONAL FUNDS</span></div>
-    </div>
-    <div class="public-header">
-      <div class="brand-lockup">
-        <div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div><div class="brand-name">All Club <span>Credit Union</span></div><div class="brand-subline">DIGITAL BANKING · SIMULATION</div></div>
-      </div>
-      <div class="public-nav"><span>West Campus</span><span>Personal Banking</span><span>Everyday Accounts</span><span>Member Services</span><span>Simulation portal</span></div>
-    </div>
-    <main class="public-main">
-      <section class="marketing-hero">
-        <div class="eyebrow"><span class="mini-rail"></span> Campus banking simulator</div>
-        <h1>Banking for<br><span>West Campus.</span></h1>
-        <p class="hero-description">A complete fictional credit-union experience. Manage everyday accounts, move digital dollars, explore savings, and stay on top of every transaction—all in one beautiful dashboard.</p>
-        <div class="marketing-chips"><span>✓ Checking &amp; Savings</span><span>✓ Real-time club activity</span><span>✓ Member rewards</span></div>
-        <div class="bank-visual" aria-label="Decorative preview of a fictional banking dashboard">
-          <div class="visual-window">
-            <div class="visual-top"><span><span class="visual-dots">● &nbsp; ● &nbsp; ●</span> &nbsp; Account Snapshot</span><span class="visual-period">SIMULATION</span></div>
-            <div class="visual-inside"><div><div class="visual-micro">TOTAL AVAILABLE BALANCE</div><div class="visual-money">$24,850<span>.70</span></div><div class="visual-small">Checking + Savings · Demo preview</div><div class="visual-wave"><svg viewBox="0 0 390 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wavefill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4db9ff" stop-opacity=".31"/><stop offset="1" stop-color="#4db9ff" stop-opacity="0"/></linearGradient></defs><path d="M0 80 C55 74 69 26 114 44 S172 76 219 46 S296 62 335 21 S375 27 390 8 L390 96 L0 96Z" fill="url(#wavefill)"/><path d="M0 80 C55 74 69 26 114 44 S172 76 219 46 S296 62 335 21 S375 27 390 8" fill="none" stroke="#5dc6f8" stroke-width="3" stroke-linecap="round"/></svg></div></div>
-            <div class="visual-account-card"><div class="visual-micro">EVERYDAY CHECKING</div><strong>$8,630.25</strong><span>•••• 1001</span><div class="visual-acct-line"></div><div class="visual-micro">CLUB SAVINGS</div><strong>$16,220.45</strong><span>•••• 1001</span></div></div>
-          </div>
-          <div class="visual-float"><span>↗</span><div><strong>All your accounts</strong><small>One clear picture</small></div></div>
-        </div>
-        <div class="campus-ready"><div><strong>Private account access</strong><small>Balances and activity appear after sign-in.</small></div><div><strong>Member cards</strong><small>Use a campus-issued card or account number and PIN.</small></div></div>
-      </section>
-      <section class="access-column">
-        <div class="access-card">
-          <div class="access-kicker"><span class="launch-status" data-bank-status="west" data-state="checking" role="status">Checking connection…</span></div>
-          <h2>Welcome back.</h2>
-          <p id="landing-tagline" class="access-subtitle">Welcome to West Campus. Choose your portal to get started.</p>
-          <div id="landing-coins" hidden></div>
-          <div class="portal-options">
-            <button class="role-btn" onclick="showScreen('screen-member-login')"><span class="portal-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.5-4.3 3.2-6.5 7.5-6.5s7 2.2 7.5 6.5"/></svg></span><span class="txt"><strong>Personal Banking</strong><small>View accounts, transfers &amp; cards</small></span><span class="role-chevron">›</span></button>
-            <button class="role-btn" onclick="showScreen('screen-banker-login')"><span class="portal-ico"><svg viewBox="0 0 24 24" fill="none"><path d="m3 9 9-6 9 6M4 10h16M6 12v7m6-7v7m6-7v7M3 21h18"/></svg></span><span class="txt"><strong>Banker Terminal</strong><small>Deposits, withdrawals &amp; members</small></span><span class="role-chevron">›</span></button>
-            <button class="role-btn" onclick="showScreen('screen-store-login')"><span class="portal-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M3 5h2l2 11h11l3-8H6M8 20h.01M18 20h.01"/></svg></span><span class="txt"><strong>Merchant Portal</strong><small>Simulated card charges &amp; sales</small></span><span class="role-chevron">›</span></button>
-            <button class="role-btn" onclick="showScreen('screen-admin-login')"><span class="portal-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v5c0 5.2 3 8.6 8 10 5-1.4 8-4.8 8-10V6zM9 12l2 2 4-4"/></svg></span><span class="txt"><strong>Coach Portal</strong><small>Coach tools, payroll &amp; member help</small></span><span class="role-chevron">›</span></button>
-          </div>
-          <a href="dev.html?v=20261216-launch" class="dev-access-link"><span class="dev-access-symbol">◇</span><span>Master Developer Console<small>Global access · Main Campus + West Campus · username: dev</small></span><span style="margin-left:auto;font-size:18px">›</span></a>
-          <div class="account-help"><strong>New member?</strong> Ask your campus coach to issue your account number and PIN or member card.</div>
-          <div class="access-foot"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg><span>This is a simulated banking environment. Never enter real bank credentials or real financial information.</span></div>
-        </div>
-        
-      </section>
-    </main>
-    <footer class="public-footer"><span>© All Club Credit Union · Fictional banking simulator</span><span>No real deposits · No real money · Not an insured financial institution</span></footer>
-  </div>
-
-  <!-- ========== MEMBER LOGIN ========== -->
+<header class="ac-header">
+  <a href="./" aria-label="All Club Credit Union home"><img width="177" height="52" alt="All Club Credit Union" src="./assets/all-club-credit-union.svg"></a>
+  <div class="ac-context"><span><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#shield-check"/></svg> School banking simulation</span><a class="ac-switch" href="./"><svg class="ac-icon" width="17" height="17" aria-hidden="true"><use href="./assets/icons.svg#arrow-left-right"/></svg> Switch campus</a></div>
+ </header>
+ <div id="app">
+ <div id="screen-role" class="screen active">
+ <div id="campus-safety-banner" class="safety-status" hidden></div>
+ <main class="ac-gateway">
+ <section class="ac-hero">
+   <div class="ac-kicker">All Club Credit Union</div>
+   <h1>West Campus</h1><p>Sign in with your school account or use a campus-issued member card.</p>
+ </section>
+ <section class="ac-options">
+ <div class="ac-row"><h2>Choose a portal</h2><span class="launch-status" data-bank-status="west" data-state="checking" role="status">Checking…</span></div>
+ <div class="ac-choices"><button type="button" class="ac-choice" onclick="showScreen('screen-member-login')">
+  <span class="ac-badge"><svg class="ac-icon" width="21" height="21" aria-hidden="true"><use href="./assets/icons.svg#wallet"/></svg></span><span class="ac-name"><strong>Member banking</strong><small>Accounts, transfers and cards</small></span><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#chevron-right"/></svg></button><button type="button" class="ac-choice" onclick="showScreen('screen-banker-login')">
+  <span class="ac-badge"><svg class="ac-icon" width="21" height="21" aria-hidden="true"><use href="./assets/icons.svg#landmark"/></svg></span><span class="ac-name"><strong>Teller workstation</strong><small>Deposits and withdrawals</small></span><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#chevron-right"/></svg></button><button type="button" class="ac-choice" onclick="showScreen('screen-store-login')">
+  <span class="ac-badge"><svg class="ac-icon" width="21" height="21" aria-hidden="true"><use href="./assets/icons.svg#shopping-bag"/></svg></span><span class="ac-name"><strong>School store</strong><small>Purchases and sales reports</small></span><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#chevron-right"/></svg></button><button type="button" class="ac-choice" onclick="showScreen('screen-admin-login')">
+  <span class="ac-badge"><svg class="ac-icon" width="21" height="21" aria-hidden="true"><use href="./assets/icons.svg#graduation-cap"/></svg></span><span class="ac-name"><strong>Coach portal</strong><small>Members, rewards and payroll</small></span><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#chevron-right"/></svg></button></div>
+ <a href="./dev.html?v=renaissance" class="ac-dev"><svg class="ac-icon" width="18" height="18" aria-hidden="true"><use href="./assets/icons.svg#shield-check"/></svg> Developer command center <svg class="ac-icon" width="16" height="16" aria-hidden="true"><use href="./assets/icons.svg#arrow-up-right"/></svg></a>
+ </section>
+ </main>
+ <footer class="ac-footer"><span>School banking simulation · Fictional funds only</span><span>Built by Goldtide</span></footer>
+ </div>
+ <!-- ========== MEMBER LOGIN ========== -->
   <div id="screen-member-login" class="screen">
-    <div class="login-wrap">
-      <h1>Member Login</h1><p class="simulation-label" style="text-align:center;margin-bottom:8px">SIMULATED BANKING</p>
+    <div class="ac-gateway ac-signin"><section class="ac-hero">
+   <div class="ac-kicker">West Campus</div>
+   <h1>Member banking</h1><p>School banking simulation · Use your All Club credentials only.</p>
+ </section><div class="login-wrap">
+  <h2>Sign in</h2>
       <p class="sub">Enter account number and PIN</p>
-      <label>Account Number</label>
-      <input id="m-acc" type="text" placeholder="e.g. 1001" autocomplete="off">
-      <label>PIN</label>
-      <input id="m-pin" type="password" maxlength="6" placeholder="••••" autocomplete="off">
-      <div id="m-login-msg" class="error" style="margin-bottom:10px;min-height:20px"></div>
-      <button style="width:100%" onclick="memberLogin()">Login</button>
-      <div class="v5-login-scan"><div class="v5-small-label">OR SCAN YOUR PHYSICAL MEMBER CARD</div><p class="muted">An active dev-issued card can sign you in without typing your PIN. Anyone holding the card can use it until revoked.</p><input id="v5-member-scan-input" placeholder="Scan or type your card code · AC5-..." autocomplete="off" onkeydown="if(event.key==='Enter')v5CardLoginInput()"><div id="v5-member-scan-error" class="error"></div><div class="btn-row"><button class="secondary" onclick="v5CardLoginInput()">Sign in with card</button><button class="secondary" onclick="openBarcodeScanner('member')">📷 Camera scan</button></div></div>
-      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button>
+      <label for="m-acc">Account Number</label><input id="m-acc" type="text" placeholder="e.g. 1001" autocomplete="off">
+      <label for="m-pin">PIN</label><input id="m-pin" inputmode="numeric" type="password" maxlength="6" placeholder="••••" autocomplete="off">
+      <div id="m-login-msg" class="error" role="alert" style="margin-bottom:10px;min-height:20px"></div>
+      <button style="width:100%" onclick="memberLogin()">Sign in</button>
+      <div class="v5-login-scan"><div class="v5-small-label">OR SCAN YOUR PHYSICAL MEMBER CARD</div><p class="muted">A school-issued card signs you in without a PIN. Anyone with your card can use it until you report it lost and it is revoked.</p><input type="password" aria-label="Member card code" id="v5-member-scan-input" placeholder="Scan or type your card code · AC5-..." autocomplete="off" onkeydown="if(event.key==='Enter')v5CardLoginInput()"><div id="v5-member-scan-error" class="error"></div><div class="btn-row"><button class="secondary" onclick="v5CardLoginInput()">Sign in with card</button><button class="secondary" onclick="openBarcodeScanner('member')">Camera scan</button></div></div>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button></div>
     </div>
   </div>
 
   <!-- ========== BANKER LOGIN ========== -->
   <div id="screen-banker-login" class="screen">
-    <div class="login-wrap">
-      <h1>Banker Login</h1>
+    <div class="ac-gateway ac-signin"><section class="ac-hero">
+   <div class="ac-kicker">West Campus</div>
+   <h1>Teller workstation</h1><p>School banking simulation · Use your All Club credentials only.</p>
+ </section><div class="login-wrap">
+  <h2>Sign in</h2>
       <p class="sub">Teller / Cashier terminal</p>
-      <label>Banker PIN</label>
-      <input id="b-pin" type="password" maxlength="6" placeholder="••••" autocomplete="off">
-      <div id="b-login-msg" class="error" style="margin-bottom:10px;min-height:20px"></div>
-      <button class="teal" style="width:100%" onclick="bankerLogin()">Login</button>
-      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button>
+      <label for="b-pin">Banker PIN</label><input id="b-pin" inputmode="numeric" type="password" maxlength="6" placeholder="••••" autocomplete="off">
+      <div id="b-login-msg" class="error" role="alert" style="margin-bottom:10px;min-height:20px"></div>
+      <button class="teal" style="width:100%" onclick="bankerLogin()">Sign in</button>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button></div>
     </div>
   </div>
 
   <!-- ========== STORE LOGIN ========== -->
   <div id="screen-store-login" class="screen">
-    <div class="login-wrap">
-      <h1>Store Login</h1>
-      <label>Store PIN</label>
-      <input id="s-pin" type="password" maxlength="6" placeholder="••••" autocomplete="off">
-      <div id="s-login-msg" class="error" style="margin-bottom:10px;min-height:20px"></div>
-      <button class="blue" style="width:100%" onclick="storeLogin()">Login</button>
-      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button>
+    <div class="ac-gateway ac-signin"><section class="ac-hero">
+   <div class="ac-kicker">West Campus</div>
+   <h1>School store</h1><p>School banking simulation · Use your All Club credentials only.</p>
+ </section><div class="login-wrap">
+  <h2>Sign in</h2>
+      <label for="s-pin">Store PIN</label><input id="s-pin" inputmode="numeric" type="password" maxlength="6" placeholder="••••" autocomplete="off">
+      <div id="s-login-msg" class="error" role="alert" style="margin-bottom:10px;min-height:20px"></div>
+      <button class="blue" style="width:100%" onclick="storeLogin()">Sign in</button>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button></div>
     </div>
   </div>
 
   <!-- ========== ADMIN LOGIN ========== -->
   <div id="screen-admin-login" class="screen">
-    <div class="login-wrap">
-      <h1>Coach Login</h1>
+    <div class="ac-gateway ac-signin"><section class="ac-hero">
+   <div class="ac-kicker">West Campus</div>
+   <h1>Coach portal</h1><p>School banking simulation · Use your All Club credentials only.</p>
+ </section><div class="login-wrap">
+  <h2>Sign in</h2>
       <p class="muted">Use your assigned Coach username and PIN. If dev has not created coach accounts yet, use <b>coach</b> and the previous Admin PIN.</p>
-      <label>Coach username</label>
-      <input id="a-user" autocomplete="off" maxlength="32" value="coach" placeholder="coach">
-      <label>Coach PIN</label>
-      <input id="a-pin" type="password" maxlength="6" placeholder="••••" autocomplete="off">
-      <div id="a-login-msg" class="error" style="margin-bottom:10px;min-height:20px"></div>
-      <button class="purple" style="width:100%" onclick="adminLogin()">Login</button>
-      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button>
+      <label for="a-user">Coach username</label><input id="a-user" autocomplete="off" maxlength="32" value="coach" placeholder="coach">
+      <label for="a-pin">Coach PIN</label><input id="a-pin" inputmode="numeric" type="password" maxlength="6" placeholder="••••" autocomplete="off">
+      <div id="a-login-msg" class="error" role="alert" style="margin-bottom:10px;min-height:20px"></div>
+      <button class="purple" style="width:100%" onclick="adminLogin()">Sign in</button>
+      <button class="secondary" style="width:100%;margin-top:8px" onclick="showScreen('screen-role')">Back</button></div>
     </div>
   </div>
 
   <!-- ========== MEMBER DASHBOARD ========== -->
   <div id="screen-member" class="screen">
-    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">PERSONAL BANKING · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> DEMO ENVIRONMENT</span><div class="header-person"><span class="avatar-mini" aria-hidden="true">●</span><div><span class="header-sub" id="m-header-label">MEMBER ACCOUNT</span><strong id="m-name-badge">Member</strong></div></div><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
+    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">PERSONAL BANKING · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> SCHOOL SIMULATION</span><div class="header-person"><span class="avatar-mini" aria-hidden="true">●</span><div><span class="header-sub" id="m-header-label">MEMBER ACCOUNT</span><strong id="m-name-badge">Member</strong></div></div><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
 
     <div class="tabs" id="member-tabs">
       <div class="sidebar-heading">PERSONAL BANKING</div>
@@ -830,19 +812,19 @@ tbody tr:hover{background:#faf6ff}
       <div class="page-heading interior-page-heading"><div><div class="section-eyebrow">ALL CLUB / PERSONAL BANKING</div><h1>Transfers & withdrawals</h1><p>Move digital dollars between your accounts, or request an ATM-style withdrawal.</p></div></div>
       <div class="card">
         <h3>Withdraw (ATM-style)</h3>
-        <label>Account</label>
+        <label for="wd-account">Account</label>
         <select id="wd-account"><option value="checking">Checking</option><option value="savings">Savings</option></select>
-        <label>Amount</label>
+        <label for="wd-amount">Amount</label>
         <input id="wd-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
         <button class="secondary" onclick="doWithdraw()">Withdraw</button>
       </div>
       <div class="card">
         <h3>Transfer Between My Accounts</h3>
-        <label>From</label>
+        <label for="tr-from">From</label>
         <select id="tr-from"><option value="checking">Checking</option><option value="savings">Savings</option></select>
-        <label>To</label>
+        <label for="tr-to">To</label>
         <select id="tr-to"><option value="savings">Savings</option><option value="checking">Checking</option></select>
-        <label>Amount</label>
+        <label for="tr-amount">Amount</label>
         <input id="tr-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
         <button class="blue" onclick="doTransfer()">Transfer</button>
       </div>
@@ -878,10 +860,10 @@ tbody tr:hover{background:#faf6ff}
         <div class="section-eyebrow">All Club P2P</div><h2>Send digital dollars</h2>
         <p class="muted" style="margin-bottom:16px">Instant simulated transfers between club members. No real money is moved.</p>
         <div class="form-row">
-          <div><label>Pay to</label><select id="pay-member"></select></div>
-          <div><label>From your account</label><select id="pay-from"><option value="checking">Checking</option><option value="savings">Savings</option></select></div>
-          <div><label>Amount (digital $)</label><input id="pay-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="25.00"></div>
-          <div><label>Memo (optional)</label><input id="pay-note" maxlength="100" placeholder="Pizza night, group supplies..."></div>
+          <div><label for="pay-member">Pay to</label><select id="pay-member"></select></div>
+          <div><label for="pay-from">From your account</label><select id="pay-from"><option value="checking">Checking</option><option value="savings">Savings</option></select></div>
+          <div><label for="pay-amount">Amount (digital $)</label><input id="pay-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="25.00"></div>
+          <div><label for="pay-note">Memo (optional)</label><input id="pay-note" maxlength="100" placeholder="Pizza night, group supplies..."></div>
         </div>
         <button class="blue" onclick="sendMemberPayment()">Confirm Transfer</button>
       </div>
@@ -986,9 +968,9 @@ tbody tr:hover{background:#faf6ff}
         <h3>Savings Goals</h3>
         <div id="goals-list"></div>
         <hr style="border-color:var(--border);margin:14px 0">
-        <label>Goal Name</label>
+        <label for="goal-name">Goal Name</label>
         <input id="goal-name" placeholder="Vacation, Emergency Fund...">
-        <label>Target Amount ($)</label>
+        <label for="goal-target">Target Amount ($)</label>
         <input id="goal-target" type="number" min="1" step="1">
         <button onclick="addGoal()">Add Goal</button>
       </div>
@@ -1014,11 +996,11 @@ tbody tr:hover{background:#faf6ff}
       <div class="page-heading interior-page-heading"><div><div class="section-eyebrow">ALL CLUB / PERSONAL BANKING</div><h1>Profile & security</h1><p>Update your account access PIN.</p></div></div>
       <div class="card">
         <h3>Change PIN</h3>
-        <label>Current PIN</label>
+        <label for="pin-old">Current PIN</label>
         <input id="pin-old" type="password" maxlength="6" autocomplete="off">
-        <label>New PIN (4-6 digits)</label>
+        <label for="pin-new">New PIN (4-6 digits)</label>
         <input id="pin-new" type="password" maxlength="6" autocomplete="off">
-        <label>Confirm New PIN</label>
+        <label for="pin-confirm">Confirm New PIN</label>
         <input id="pin-confirm" type="password" maxlength="6" autocomplete="off">
         <button onclick="changeMemberPin()">Update PIN</button>
       </div>
@@ -1028,7 +1010,7 @@ tbody tr:hover{background:#faf6ff}
 
   <!-- ========== BANKER DASHBOARD ========== -->
   <div id="screen-banker" class="screen">
-    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">TELLER WORKSPACE · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> DEMO ENVIRONMENT</span><span class="role-badge">Teller</span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
+    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">TELLER WORKSPACE · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> SCHOOL SIMULATION</span><span class="role-badge">Teller</span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
 
     <div class="tabs">
       <div class="sidebar-heading">BRANCH OPERATIONS</div>
@@ -1049,7 +1031,7 @@ tbody tr:hover{background:#faf6ff}
           <button class="teal" style="white-space:nowrap" onclick="scanMember('banker')">Lookup</button>
           <button class="secondary" style="white-space:nowrap" onclick="openBarcodeScanner('banker')">📷 Camera Scan</button>
         </div>
-        <label>Or choose from list</label>
+        <label for="bk-member-select">Or choose from list</label>
         <select id="bk-member-select" onchange="previewBankerMember();v5ClearTerminalCard('banker')"></select>
         <div id="bk-balance-preview" class="muted" style="margin-bottom:12px;min-height:24px"></div>
       </div>
@@ -1057,28 +1039,28 @@ tbody tr:hover{background:#faf6ff}
       <div class="grid2">
         <div class="card">
           <h3>Deposit (Cash / Check)</h3>
-          <label>Account</label>
+          <label for="bk-dep-account">Account</label>
           <select id="bk-dep-account">
             <option value="checking">Checking</option>
             <option value="savings">Savings</option>
           </select>
-          <label>Amount</label>
+          <label for="bk-dep-amount">Amount</label>
           <input id="bk-dep-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
-          <label>Note (optional)</label>
+          <label for="bk-dep-note">Note (optional)</label>
           <input id="bk-dep-note" placeholder="Cash deposit, check #123...">
           <button class="teal" onclick="bankerDeposit()">Process Deposit</button>
         </div>
 
         <div class="card">
           <h3>Withdrawal</h3>
-          <label>Account</label>
+          <label for="bk-wd-account">Account</label>
           <select id="bk-wd-account">
             <option value="checking">Checking</option>
             <option value="savings">Savings</option>
           </select>
-          <label>Amount</label>
+          <label for="bk-wd-amount">Amount</label>
           <input id="bk-wd-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
-          <label>Note (optional)</label>
+          <label for="bk-wd-note">Note (optional)</label>
           <input id="bk-wd-note" placeholder="Cash withdrawal">
           <button class="secondary" onclick="bankerWithdraw()">Process Withdrawal</button>
         </div>
@@ -1089,14 +1071,14 @@ tbody tr:hover{background:#faf6ff}
       <div class="card">
         <h3>Bulk Deposit</h3>
         <p class="muted" style="margin-bottom:12px">Add the same amount to multiple member accounts at once.</p>
-        <label>Account Type</label>
+        <label for="bk-bulk-account">Account Type</label>
         <select id="bk-bulk-account">
           <option value="checking">Checking</option>
           <option value="savings">Savings</option>
         </select>
-        <label>Amount (per member)</label>
+        <label for="bk-bulk-amount">Amount (per member)</label>
         <input id="bk-bulk-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
-        <label>Note (optional)</label>
+        <label for="bk-bulk-note">Note (optional)</label>
         <input id="bk-bulk-note" placeholder="Bulk deposit, bonus, allowance...">
         <div style="display:flex;gap:8px;margin:10px 0 6px">
           <button class="secondary" style="padding:6px 10px;font-size:0.85rem" onclick="bulkSelectAll(true)">Select All</button>
@@ -1135,7 +1117,7 @@ tbody tr:hover{background:#faf6ff}
 
   <!-- ========== STORE DASHBOARD ========== -->
   <div id="screen-store" class="screen">
-    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">MERCHANT SERVICES · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> DEMO ENVIRONMENT</span><span class="role-badge">Merchant</span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
+    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">MERCHANT SERVICES · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> SCHOOL SIMULATION</span><span class="role-badge">Merchant</span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
     <div class="tabs">
       <div class="sidebar-heading">MERCHANT SERVICES</div>
       <div class="tab active" data-tab="st-charge" onclick="switchTab('store',this)"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Charge</div>
@@ -1155,14 +1137,14 @@ tbody tr:hover{background:#faf6ff}
           <button class="blue" style="white-space:nowrap" onclick="scanMember('store')">Lookup</button>
           <button class="secondary" style="white-space:nowrap" onclick="openBarcodeScanner('store')">📷 Camera Scan</button>
         </div>
-        <label>Or choose from list</label>
+        <label for="st-member-select">Or choose from list</label>
         <select id="st-member-select" onchange="previewMemberBalance();v5ClearTerminalCard('store')"></select>
         <div id="st-balance-preview" class="muted" style="margin-bottom:10px"></div>
-        <label>Amount</label>
+        <label for="st-amount">Amount</label>
         <input id="st-amount" type="number" min="0.01" step="0.01">
-        <label>Description</label>
+        <label for="st-desc">Description</label>
         <input id="st-desc" placeholder="Item / service">
-        <label>Charge From</label>
+        <label for="st-from">Charge From</label>
         <select id="st-from"><option value="checking">Checking</option><option value="savings">Savings</option></select>
         <button class="blue" onclick="storeCharge()">Charge Account</button>
       </div>
@@ -1202,7 +1184,7 @@ tbody tr:hover{background:#faf6ff}
 
   <!-- ========== ADMIN DASHBOARD ========== -->
   <div id="screen-admin" class="screen">
-    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">COACH OPERATIONS · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> DEMO ENVIRONMENT</span><span class="role-badge">Coach</span><span id="coach-session-name" class="muted" style="font-size:12px"></span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
+    <header class="app-header"><div class="header-brand"><div class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M5 13.5 18 5l13 8.5M8 15h20M10 18v11M18 18v11M26 18v11M6 31h24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="header-brand-text"><div class="logo">All Club <span>Credit Union</span></div><div class="header-sub">COACH OPERATIONS · SIMULATION</div></div></div><div class="header-actions"><span class="header-env"><span class="pulse-dot"></span> SCHOOL SIMULATION</span><span class="role-badge">Coach</span><span id="coach-session-name" class="muted" style="font-size:12px"></span><button class="secondary sign-out" onclick="logout()">Sign out <span aria-hidden="true">↗</span></button></div></header>
     <div class="tabs">
       <div class="sidebar-heading">COACH DESK</div>
       <div class="tab active" data-tab="ad-dash" onclick="switchTab('admin',this)"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
@@ -1264,7 +1246,7 @@ tbody tr:hover{background:#faf6ff}
         <div class="card">
           <h3>Staff Terminal Access Codes</h3>
           <p class="muted" style="margin-bottom:14px">Change demo PINs for Banker or Store terminals. Coach credentials are managed by dev. This is not production-grade authentication.</p>
-          <label>Terminal</label><select id="ops-role"><option value="banker">Banker</option><option value="store">Store</option></select>
+          <label for="ops-role">Terminal</label><select id="ops-role"><option value="banker">Banker</option><option value="store">Store</option></select>
           <label>New 4–6 digit PIN</label><input type="password" id="ops-new-pin" inputmode="numeric" minlength="4" maxlength="6" placeholder="••••••" autocomplete="off">
           <button class="purple" onclick="changeStaffPin()">Update Terminal PIN</button>
           <hr style="margin:22px 0;border:none;border-top:1px solid var(--border)">
@@ -1279,23 +1261,23 @@ tbody tr:hover{background:#faf6ff}
     <div id="ad-create" class="tab-panel hidden">
       <div class="card">
         <h3>Create Member — West Campus</h3><p class="muted">Members created here belong to West Campus.</p>
-        <label>Full Name</label>
+        <label for="new-name">Full Name</label>
         <input id="new-name" placeholder="Jane Doe">
-        <label>Starting Checking</label>
+        <label for="new-checking">Starting Checking</label>
         <input id="new-checking" type="number" value="100" min="0" step="0.01">
-        <label>Starting Savings</label>
+        <label for="new-savings">Starting Savings</label>
         <input id="new-savings" type="number" value="50" min="0" step="0.01">
-        <label>Initial PIN (4-6 digits)</label>
+        <label for="new-pin">Initial PIN (4-6 digits)</label>
         <input id="new-pin" type="password" placeholder="Choose a PIN" maxlength="6" inputmode="numeric" autocomplete="off">
         <button onclick="createMember()">Create Member</button>
       </div>
       <div class="card">
         <h3>Edit Balances</h3>
-        <label>Account Number</label>
+        <label for="edit-acc">Account Number</label>
         <input id="edit-acc" placeholder="1001">
-        <label>Checking</label>
+        <label for="edit-checking">Checking</label>
         <input id="edit-checking" type="number" step="0.01">
-        <label>Savings</label>
+        <label for="edit-savings">Savings</label>
         <input id="edit-savings" type="number" step="0.01">
         <button class="warn" onclick="editBalances()">Update Balances</button>
       </div>
@@ -1305,11 +1287,11 @@ tbody tr:hover{background:#faf6ff}
       <div class="card">
         <h3>Daily Shift Schedule</h3>
         <p class="muted" style="margin-bottom:12px">30-minute slots from 3:00–6:00. Multiple people can work different jobs in the same time slot.</p>
-        <label>Schedule Date</label>
+        <label for="sched-date">Schedule Date</label>
         <input id="sched-date" type="date" onchange="loadDaySchedule()">
-        <label>Default pay per person ($)</label>
+        <label for="sched-default-pay">Default pay per person ($)</label>
         <input id="sched-default-pay" type="number" min="0" step="0.01" value="10" placeholder="10.00">
-        <label>Pay into</label>
+        <label for="sched-pay-account">Pay into</label>
         <select id="sched-pay-account">
           <option value="checking">Checking</option>
           <option value="savings">Savings</option>
@@ -1345,7 +1327,7 @@ tbody tr:hover{background:#faf6ff}
       <div class="card">
         <h3>Interest Rate & Payment</h3>
         <p class="muted">Current rate: <strong id="ad-interest-display">0.5%</strong></p>
-        <label>Set Interest Rate (%)</label>
+        <label for="ad-interest-rate">Set Interest Rate (%)</label>
         <input id="ad-interest-rate" type="number" min="0" max="20" step="0.1" value="0.5" placeholder="0.5">
         <button class="secondary" onclick="setInterestRate()">Update Rate</button>
         <hr style="border-color:var(--border);margin:14px 0">
@@ -1355,7 +1337,7 @@ tbody tr:hover{background:#faf6ff}
       <div class="card">
         <h3>System Announcement</h3>
         <p class="muted">Send a notification to every member.</p>
-        <label>Message</label>
+        <label for="ad-announce-msg">Message</label>
         <textarea id="ad-announce-msg" rows="3" placeholder="e.g. Branch closed Friday, double points this weekend..." style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:1rem;margin-bottom:10px;resize:vertical"></textarea>
         <button class="purple" onclick="postAnnouncement()">Post to All Members</button>
         <p id="ad-announce-result" class="muted" style="margin-top:10px"></p>
@@ -3485,5 +3467,6 @@ async function startApp() { /* moved to secure server adapter */ }
 
 </script>
 <script src="./v5-campus.js"></script><script src="./secure-api.js?v=20261216-org-a"></script><script src="./launch-status.js?v=1"></script>
-<script src="./secure-campus.js?v=20261216-launch"></script></body>
+<script src="./secure-campus.js?v=20261216-launch"></script>
+<script src="./overview.js?v=renaissance"></script></body>
 </html>
