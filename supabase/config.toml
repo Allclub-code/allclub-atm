@@ -1,0 +1,3 @@
+[functions.renaissance]
+# Opaque V6-compatible PIN authentication and independent V2 sessions
+verify_jwt = false
